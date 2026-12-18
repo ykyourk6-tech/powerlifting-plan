@@ -1,0 +1,25 @@
+{
+  "name": "力量举周期化训练 · 13周护肩三练",
+  "short_name": "力量举计划",
+  "description": "13周三练护肩力量举周期计划、赛前冲刺与整理期逐组打卡工具",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
