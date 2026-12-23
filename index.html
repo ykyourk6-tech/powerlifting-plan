@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="力量举计划">
 <meta name="theme-color" content="#0B0F19" id="metaThemeColor">
-<title>力量举周期化训练 · 13周护肩三练</title>
+<title>力量举周期化训练 · 12/26冲刺备赛版</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -30,6 +30,9 @@
   --red: #FF3B30;
   --red-soft: rgba(255, 59, 48, 0.14);
   --purple: #AF52DE;
+  --purple-soft: rgba(175, 82, 222, 0.14);
+  --teal: #0D9488;
+  --teal-soft: rgba(13, 148, 136, 0.13);
   --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
   --radius: 18px;
   --radius-sm: 12px;
@@ -54,6 +57,9 @@
   --red: #FF453A;
   --red-soft: rgba(255, 69, 58, 0.18);
   --purple: #BF5AF2;
+  --purple-soft: rgba(191, 90, 242, 0.2);
+  --teal: #2DD4BF;
+  --teal-soft: rgba(45, 212, 191, 0.18);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -169,6 +175,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .chip.active { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(255, 149, 0, 0.3); }
 
 .day-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.day-row.single-day { grid-template-columns: 1fr; }
 .day-btn {
   border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
   font-size: 12px; font-weight: 700; padding: 10px 6px; border-radius: 13px; cursor: pointer;
@@ -180,6 +187,22 @@ input[type="number"] { -moz-appearance: textfield; }
   display: flex; justify-content: space-between; align-items: center;
   font-size: 12px; color: var(--text-2); margin-bottom: 10px; padding: 0 2px;
 }
+
+/* Tier Legend Strip */
+.tier-legend {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  font-size: 11px; color: var(--text-2); margin-bottom: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 10px;
+}
+.tier-badge {
+  font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+  letter-spacing: 0.2px; display: inline-flex; align-items: center;
+}
+.tier-S { background: linear-gradient(135deg, #FF3B30, #FF9500); color: #fff; }
+.tier-A { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(175,82,222,0.3); }
+.tier-B { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(0,122,255,0.28); }
+.tier-C { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(13,148,136,0.28); }
 
 /* Progress Bar */
 .progress-card { padding: 12px 14px; }
@@ -194,21 +217,29 @@ input[type="number"] { -moz-appearance: textfield; }
   box-shadow: var(--shadow); transition: border-color 0.2s;
 }
 .ex-card.all-done { border-color: var(--green); }
-.ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.ex-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ex-head-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ex-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
 .tag {
-  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
 }
 .tag-main { background: var(--accent-soft); color: var(--accent); }
 .tag-sec { background: var(--blue-soft); color: var(--blue); }
 .tag-acc { background: var(--surface-2); color: var(--text-2); }
 .tag-scheme { font-size: 12px; font-weight: 700; color: var(--accent); }
 .ex-title { font-size: 16px; font-weight: 800; margin: 0; line-height: 1.3; }
+.ex-title .swapped-tag {
+  font-size: 10px; font-weight: 700; background: var(--purple-soft); color: var(--purple);
+  padding: 1px 6px; border-radius: 5px; margin-left: 6px; vertical-align: middle;
+}
 .ex-card.all-done .ex-title { color: var(--green); }
 .collapse-btn {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
-  font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 10px; cursor: pointer;
-  flex-shrink: 0;
+  font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9px; cursor: pointer;
+}
+.swap-btn {
+  border: 1px solid rgba(13,148,136,0.3); background: var(--teal-soft); color: var(--teal);
+  font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 9px; cursor: pointer;
 }
 .ref-bar {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -370,9 +401,7 @@ input[type="number"] { -moz-appearance: textfield; }
   font-size: 13px; font-weight: 700; padding: 11px; border-radius: 13px; cursor: pointer;
 }
 .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-details.manual-item {
-  border-bottom: 1px solid var(--border); padding: 10px 0;
-}
+details.manual-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
 details.manual-item:last-child { border-bottom: none; }
 details.manual-item summary {
   font-size: 13px; font-weight: 800; cursor: pointer; list-style: none;
@@ -382,7 +411,7 @@ details.manual-item summary::after { content: "＋"; color: var(--text-3); font-
 details.manual-item[open] summary::after { content: "－"; color: var(--accent); }
 details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55; margin: 8px 0 0; }
 
-/* Rest Timer Modal */
+/* Modals (Timer & Swap Exercise) */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 80;
   background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
@@ -390,7 +419,7 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 }
 .modal-backdrop.open { display: flex; }
 .modal-sheet {
-  width: 100%; max-width: 520px;
+  width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
   background: var(--surface); border-radius: 24px 24px 0 0;
   padding: 18px 18px calc(22px + var(--safe-bottom));
   border-top: 1px solid var(--border);
@@ -411,6 +440,24 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
   font-size: 12px; font-weight: 700;
 }
 
+.swap-option {
+  width: 100%; text-align: left; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  padding: 11px 12px; border-radius: 12px; margin-bottom: 8px;
+  cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700;
+}
+.swap-option.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.swap-custom-row { display: flex; gap: 8px; margin-top: 10px; }
+.swap-custom-row input {
+  flex: 1; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); padding: 0 12px; font-size: 13px; font-weight: 600;
+}
+.swap-custom-row button {
+  border: none; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
+  padding: 0 16px; border-radius: 11px; cursor: pointer;
+}
+
 .toast {
   position: fixed; left: 50%; bottom: calc(84px + var(--safe-bottom)); z-index: 90;
   transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
@@ -427,7 +474,7 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 
 <header class="app-header">
   <div class="header-left">
-    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 · 护肩三练</div>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 v2 · 12/26开练</div>
     <h1 id="headerTitle">今日备赛 · 2027.1.16</h1>
   </div>
   <div class="header-actions">
@@ -486,6 +533,11 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
   </div>
 </div>
 
+<!-- Swap Exercise Modal -->
+<div class="modal-backdrop" id="swapModal" onclick="if(event.target===this)closeSwapModal()">
+  <div class="modal-sheet" id="swapModalBody"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -513,16 +565,85 @@ function r25(val) {
   return Math.round(val / 2.5) * 2.5;
 }
 
-// ==================== 2. STATE & STORAGE ====================
+// ==================== 2. EXERCISE SWAP LIBRARY (按护肩 & 同级替换分类) ====================
+const SWAP_LIBRARY = {
+  sq_sec: [
+    { name: 'SSB安全杆深蹲 (护肩首选)', tier: 'B' },
+    { name: '比赛低杠深蹲 (技术组)', tier: 'S' },
+    { name: '高杠深蹲', tier: 'B' },
+    { name: '底部暂停深蹲 (2秒停顿)', tier: 'A' },
+    { name: '半程箱式深蹲 / 节奏深蹲', tier: 'B' }
+  ],
+  bp_sec: [
+    { name: '比赛暂停卧推 (技术/速度组)', tier: 'S' },
+    { name: '斯波托卧推 (离胸2cm停顿)', tier: 'A' },
+    { name: '窄距卧推', tier: 'B' },
+    { name: '无腿驱动卧推 (Feet-Up)', tier: 'B' },
+    { name: '哑铃上斜卧推 (护肩)', tier: 'B' },
+    { name: '宽距卧推 / 上斜杠铃卧推', tier: 'B' }
+  ],
+  dl_sec: [
+    { name: '比赛硬拉 (技术/速度校准)', tier: 'S' },
+    { name: '赤字硬拉 (2-4cm)', tier: 'A' },
+    { name: '膝下暂停硬拉', tier: 'A' },
+    { name: '架上拉 / 垫高硬拉 (Block Pull)', tier: 'A' },
+    { name: '罗马尼亚硬拉 RDL', tier: 'B' }
+  ],
+  acc_back_tri: [
+    { name: '高位下拉 + 绳索三头下压', tier: 'C' },
+    { name: '对握高位下拉 + 哑铃仰卧臂屈伸', tier: 'C' },
+    { name: '胸托划船 + 绳索过顶三头伸展', tier: 'C' },
+    { name: '单臂哑铃划船 + 绳索直杆下压', tier: 'C' },
+    { name: '辅助引体向上 + 弹力带三头下压', tier: 'C' },
+    { name: '仅做高位下拉 (省肘减疲劳)', tier: 'C' }
+  ],
+  acc_row: [
+    { name: '坐姿绳索划船 / 水平背部', tier: 'C' },
+    { name: '胸托器械划船 (低腰部疲劳)', tier: 'C' },
+    { name: '单臂哑铃划船', tier: 'C' },
+    { name: '海豹划船 (Seal Row)', tier: 'C' },
+    { name: '高位下拉 / 垂直背部', tier: 'C' }
+  ],
+  acc_tri: [
+    { name: '绳索三头下压', tier: 'C' },
+    { name: '绳索过顶三头臂屈伸', tier: 'C' },
+    { name: '哑铃仰卧臂屈伸 (护肘)', tier: 'C' },
+    { name: '器械双杠臂屈伸 (轻重)', tier: 'C' }
+  ],
+  acc_shoulder_core: [
+    { name: '绳索面拉 + 腿屈伸 + 核心', tier: 'C' },
+    { name: '绳索面拉 + 肩外旋 (纯护肩)', tier: 'C' },
+    { name: '蝴蝶机反向飞鸟 + 死虫核心', tier: 'C' },
+    { name: '弹力带面拉 + 帕洛夫抗旋推举', tier: 'C' },
+    { name: '哑铃侧平举 + 悬垂举腿', tier: 'C' },
+    { name: '绳索面拉 + 侧平举 (护肩)', tier: 'C' }
+  ],
+  acc_leg: [
+    { name: '坐姿腿屈伸 / 保加利亚蹲', tier: 'C' },
+    { name: '倒蹬腿举 (单/双腿)', tier: 'C' },
+    { name: '腰带深蹲 (Belt Squat 护腰)', tier: 'C' },
+    { name: '哈克深蹲 (低疲劳)', tier: 'C' },
+    { name: '腿屈伸 + 核心悬垂举腿', tier: 'C' }
+  ],
+  acc_post: [
+    { name: '坐姿划船 + 轻度面拉', tier: 'C' },
+    { name: '胸托划船 + 弹力带肩外旋', tier: 'C' },
+    { name: '器械背部伸展 / 臀推', tier: 'C' },
+    { name: '罗马椅45°挺身 + 轻面拉', tier: 'C' },
+    { name: '俯卧腿弯举 + 绳索面拉', tier: 'C' }
+  ]
+};
+
+// ==================== 3. STATE & STORAGE (BACKWARD COMPATIBLE) ====================
 const STORAGE_KEY = 'pl_offline_v3_state';
 const DEFAULT_STATE = {
   theme: 'light',
   activeTab: 'peak',
   peakWeek: 0,
-  peakDay: 0,
+  peakDay: 2,     // Default W1 starts on Sat 12/26 (D3)!
   planPhase: 'PK',
   planWeek: 0,
-  planDay: 0,
+  planDay: 2,
   autoTimer: true,
   compDate: '2027-01-16',
   bw: 108,
@@ -539,8 +660,9 @@ const DEFAULT_STATE = {
     bp: [162.5, 172.5, 180],
     dl: [210, 222.5, 232.5]
   },
-  logs: {},      // key: `${phase}_W${w}_D${d}_${exId}` -> Array of {w, r, rpe, done, kind}
-  collapsed: {}  // key -> boolean
+  logs: {},
+  collapsed: {},
+  swaps: {}       // key: `${phase}_W${w}_D${d}_${exId}` OR `SLOT_${exId}` -> { name, tier }
 };
 
 function loadState() {
@@ -554,7 +676,8 @@ function loadState() {
       e1rm: { ...DEFAULT_STATE.e1rm, ...(parsed.e1rm || {}) },
       meetAttempts: { ...DEFAULT_STATE.meetAttempts, ...(parsed.meetAttempts || {}) },
       logs: parsed.logs || {},
-      collapsed: parsed.collapsed || {}
+      collapsed: parsed.collapsed || {},
+      swaps: parsed.swaps || {}
     };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -565,12 +688,34 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// ==================== 3. COMPLETE 13-WEEK PLAN DATA (100% EXCEL FIDELITY) ====================
+// ==================== 4. UPDATED 12/26 → 01/16 PEAKING CALENDAR & 13-WEEK PLAN ====================
+// User finishes Strength Deload on Thu 2026-12-24 -> Starts Peaking on Sat 2026-12-26!
+// Exactly 21 days (3 weeks) to Meet Day Sat 2027-01-16.
 const PEAK_CALENDAR = [
-  { label: 'W1 (12/22-26)', dates: ['12/22 周二', '12/24 周四', '12/26 周六'], tag: '蹲推2次@9 / 拉波谷' },
-  { label: 'W2 (12/29-1/2)', dates: ['12/29 周二', '12/31 周四', '01/02 周六'], tag: '蹲推85% / 拉1次@9波峰' },
-  { label: 'W3 (1/5-1/9)', dates: ['01/05 周二', '01/07 周四', '01/09 周六'], tag: '蹲推1次@9定开把 / 拉6x1' },
-  { label: 'W4 整理&比赛', dates: ['01/12 周二 (Taper1)', '01/14 周四 (Taper2)', '01/16 周六 (比赛日)'], tag: '赛前减量整理期 & 比赛日' }
+  {
+    label: 'W1 启动 (12/26)',
+    daysAvailable: [2], // Only Sat 12/26 after Thu 12/24 deload
+    dates: ['—', '—', '12/26 周六 (距赛21天)'],
+    tag: '增力减载后首练 · 蹲主2次@8.5-9启动'
+  },
+  {
+    label: 'W2 波峰Ⅰ (12/29-1/2)',
+    daysAvailable: [0, 1, 2],
+    dates: ['12/29 周二 (距赛18天)', '12/31 周四 (距赛16天)', '01/02 周六 (距赛14天)'],
+    tag: '推2次@9 / 硬拉最终大波峰1x1@9 / 蹲85%波谷'
+  },
+  {
+    label: 'W3 定开把 (1/5-1/9)',
+    daysAvailable: [0, 1, 2],
+    dates: ['01/05 周二 (距赛11天)', '01/07 周四 (距赛9天)', '01/09 周六 (距赛7天)'],
+    tag: '推/蹲最终1x1@9定开把 / 硬拉6x1维持'
+  },
+  {
+    label: 'W4 整理&比赛 (1/12-16)',
+    daysAvailable: [0, 1, 2],
+    dates: ['01/12 周二 (Taper1·距赛4天)', '01/14 周四 (Taper2·距赛2天)', '01/16 周六 (比赛日🔥)'],
+    tag: '赛前整理期 Taper & 正式比赛日'
+  }
 ];
 
 const MEV_MRV = {
@@ -593,8 +738,7 @@ function buildPlan(e) {
     weeks: ['W1 低波峰@7', 'W2 拉波峰@8', 'W3 蹲推@9', 'W4 拉高波峰@9', 'W5 减载周'],
     days: ['D1 周二 推主', 'D2 周四 拉主', 'D3 周六 蹲主'],
     exercises: [
-      // D1
-      { id:'hy_d1_bp', day:0, cat:'主要', lift:'bp', name:'宽距卧推 / 上斜卧推 (B类)',
+      { id:'hy_d1_bp', day:0, cat:'主要', tier:'B', lift:'bp', swapGroup:'bp_sec', name:'宽距卧推 / 上斜卧推',
         note:'W1低波峰@7 / W2波谷@6 / W3高波峰@9 / W4波谷@6.5 / W5减载；主项后备组减10%。',
         w: [
           { top:{n:1,r:8,rpe:7,wt:r25(e.bp_b*f(7,8))}, back:{n:2,r:8,wt:r25(r25(e.bp_b*f(7,8))*0.9)}, scheme:'1x8@7 + 后备2x8(-10%)' },
@@ -604,7 +748,7 @@ function buildPlan(e) {
           { work:{n:3,r:8,rpe:5.5,wt:r25(HY_D1_BP_W3*0.8)}, scheme:'减载 3x8 (W3基准80%)' }
         ]
       },
-      { id:'hy_d1_sq', day:0, cat:'次要', lift:'sq', name:'高杠深蹲 (B类技术组)',
+      { id:'hy_d1_sq', day:0, cat:'次要', tier:'B', lift:'sq', swapGroup:'sq_sec', name:'高杠深蹲 (技术组)',
         note:'控制离心2-3秒；护肩零低杠；W4加至6组保深蹲稳步递增。',
         w: [
           { work:{n:5,r:8,rpe:6,wt:r25(e.ssb*f(6,8))}, scheme:'5x8 @6 (稳轨迹)' },
@@ -614,7 +758,7 @@ function buildPlan(e) {
           { work:{n:3,r:8,rpe:5.5,wt:r25(HY_D3_SQ_W3*0.68)}, scheme:'3x8 @5.5 (轻技术)' }
         ]
       },
-      { id:'hy_d1_row', day:0, cat:'辅助', lift:'acc', name:'坐姿划船 / 水平背部',
+      { id:'hy_d1_row', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_row', name:'坐姿划船 / 水平背部',
         note:'配平项：随主项递增逐步回收组数，维持拉推比护肩。',
         w: [
           { work:{n:5,r:12,rpe:8,wt:0}, scheme:'1x12 @6/7/8 + 2x12重复' },
@@ -624,7 +768,7 @@ function buildPlan(e) {
           { work:{n:3,r:12,rpe:6,wt:0}, scheme:'1x12 @5/6/7 (不力竭)' }
         ]
       },
-      { id:'hy_d1_tri', day:0, cat:'辅助', lift:'acc', name:'绳索三头下压',
+      { id:'hy_d1_tri', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_tri', name:'绳索三头下压',
         note:'肩肘不适时取消力竭、留2次余力。',
         w: [
           { work:{n:4,r:15,rpe:9,wt:0}, scheme:'1x15 @9 + 短间歇x3' },
@@ -634,8 +778,7 @@ function buildPlan(e) {
           { work:{n:2,r:15,rpe:6,wt:0}, scheme:'2x15 @6 (轻松泵感)' }
         ]
       },
-      // D2
-      { id:'hy_d2_dl', day:1, cat:'主要', lift:'dl', name:'赤字硬拉 / RDL (B类)',
+      { id:'hy_d2_dl', day:1, cat:'主要', tier:'B', lift:'dl', swapGroup:'dl_sec', name:'赤字硬拉 / RDL',
         note:'完整两轮交替：W1波谷@6 / W2中波峰@8 / W3波谷@7 / W4高波峰@9；波峰配后备减10%。',
         w: [
           { work:{n:2,r:6,rpe:6,wt:r25(e.dl_b*f(6,6))}, scheme:'波谷等强 2x6 @6' },
@@ -645,7 +788,7 @@ function buildPlan(e) {
           { work:{n:2,r:6,rpe:5.5,wt:r25(HY_D2_DL_W4*0.8)}, scheme:'减载 2x6 (W4基准80%)' }
         ]
       },
-      { id:'hy_d2_bp', day:1, cat:'次要', lift:'bp', name:'哑铃上斜卧推 / 推举B类',
+      { id:'hy_d2_bp', day:1, cat:'次要', tier:'B', lift:'bp', swapGroup:'bp_sec', name:'哑铃上斜卧推 / 推举',
         note:'每周递增：3→4→5→6组，均落在卧推MRV 20组以内；取D1基准85%。',
         w: [
           { work:{n:3,r:8,rpe:7,wt:r25(r25(e.bp_b*f(7,8))*0.85)}, scheme:'3x8 (D1基准85%)' },
@@ -655,7 +798,7 @@ function buildPlan(e) {
           { work:{n:3,r:8,rpe:6,wt:r25(r25(HY_D1_BP_W3*0.8)*0.85)}, scheme:'3x8 (W5卧推85%)' }
         ]
       },
-      { id:'hy_d2_fp', day:1, cat:'辅助', lift:'acc', name:'绳索面拉 + 肩外旋 (护肩)',
+      { id:'hy_d2_fp', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'绳索面拉 + 肩外旋 (护肩)',
         note:'配平项：5→4→3→3组；改善肩袖外旋与局部血流。',
         w: [
           { work:{n:5,r:15,rpe:7,wt:0}, scheme:'1x15 @6/7/8 + 2x15重复' },
@@ -665,7 +808,7 @@ function buildPlan(e) {
           { work:{n:3,r:15,rpe:6,wt:0}, scheme:'1x15 @5/6/7' }
         ]
       },
-      { id:'hy_d2_leg', day:1, cat:'辅助', lift:'acc', name:'坐姿腿屈伸 / 保加利亚蹲',
+      { id:'hy_d2_leg', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_leg', name:'坐姿腿屈伸 / 保加利亚蹲',
         note:'配平项：5→4→3→2组；W4回收疲劳保下周减载。',
         w: [
           { work:{n:5,r:15,rpe:8,wt:0}, scheme:'1x15 @6/7/8 + 2x15重复' },
@@ -675,8 +818,7 @@ function buildPlan(e) {
           { work:{n:2,r:15,rpe:5.5,wt:0}, scheme:'2x15 @5-6' }
         ]
       },
-      // D3
-      { id:'hy_d3_sq', day:2, cat:'主要', lift:'sq', name:'SSB安全杆深蹲 (B类)',
+      { id:'hy_d3_sq', day:2, cat:'主要', tier:'B', lift:'sq', swapGroup:'sq_sec', name:'SSB安全杆深蹲',
         note:'储备期零低杠；W1@7 / W2@6 / W3@9高波峰 / W4@6.5波谷 / W5减载；后备减10%。',
         w: [
           { top:{n:1,r:8,rpe:7,wt:r25(e.ssb*f(7,8))}, back:{n:2,r:8,wt:r25(r25(e.ssb*f(7,8))*0.9)}, scheme:'1x8@7 + 后备2x8(-10%)' },
@@ -686,7 +828,7 @@ function buildPlan(e) {
           { work:{n:3,r:8,rpe:5.5,wt:r25(HY_D3_SQ_W3*0.8)}, scheme:'减载 3x8 (W3基准80%)' }
         ]
       },
-      { id:'hy_d3_bp', day:2, cat:'次要', lift:'bp', name:'窄距卧推 / 无腿卧推 (B类)',
+      { id:'hy_d3_bp', day:2, cat:'次要', tier:'B', lift:'bp', swapGroup:'bp_sec', name:'窄距卧推 / 无腿卧推',
         note:'升阶降重组：3→4→5→6组（第3组@8后降5%完成剩余组）。',
         w: [
           { work:{n:3,r:8,rpe:8,wt:r25(e.bp_b*f(8,8))}, scheme:'1x8 @6, @7, @8' },
@@ -696,7 +838,7 @@ function buildPlan(e) {
           { work:{n:3,r:8,rpe:6,wt:r25(HY_D1_BP_W3*0.75)}, scheme:'1x8 @5/6/7' }
         ]
       },
-      { id:'hy_d3_dl', day:2, cat:'次要', lift:'dl', name:'罗马尼亚硬拉 RDL (B类)',
+      { id:'hy_d3_dl', day:2, cat:'次要', tier:'B', lift:'dl', swapGroup:'dl_sec', name:'罗马尼亚硬拉 RDL',
         note:'硬拉次要不增减组；W4周四刚拉高波峰，周六可降至@7。',
         w: [
           { work:{n:3,r:6,rpe:8,wt:r25(e.dl_b*f(8,6))}, scheme:'1x6 @6, @7, @8' },
@@ -706,7 +848,7 @@ function buildPlan(e) {
           { work:{n:3,r:6,rpe:6,wt:r25(HY_D2_DL_W4*0.7)}, scheme:'1x6 @5/6/7' }
         ]
       },
-      { id:'hy_d3_back', day:2, cat:'辅助', lift:'acc', name:'器械背部伸展 / 臀推',
+      { id:'hy_d3_back', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'器械背部伸展 / 臀推',
         note:'配平项：5→4→3→2组。',
         w: [
           { work:{n:5,r:15,rpe:8,wt:0}, scheme:'1x15 @6/7/8 + 2x15重复' },
@@ -733,7 +875,7 @@ function buildPlan(e) {
     weeks: ['W1 蹲推@7/拉谷', 'W2 拉波峰@9', 'W3 蹲推@9', 'W4 减载周'],
     days: ['D1 周二 推主', 'D2 周四 拉主', 'D3 周六 蹲主'],
     exercises: [
-      { id:'st_d1_bp', day:0, cat:'主要', lift:'bp', name:'比赛卧推 (S类)',
+      { id:'st_d1_bp', day:0, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
         note:'胸口明确停顿；W2波谷严禁临时加测大重量单次；后备组减12%。',
         w: [
           { top:{n:1,r:5,rpe:7,wt:ST_BP_W1}, back:{n:4,r:5,wt:r25(ST_BP_W1*0.88)}, scheme:'1x5@7 + 后备4x5(-12%)' },
@@ -742,7 +884,7 @@ function buildPlan(e) {
           { work:{n:3,r:5,rpe:5.5,wt:r25(ST_BP_W3*0.8)}, scheme:'减载 3x5 (W3基准80%)' }
         ]
       },
-      { id:'st_d1_sq', day:0, cat:'次要', lift:'sq', name:'SSB安全杆深蹲 (护肩技术组)',
+      { id:'st_d1_sq', day:0, cat:'次要', tier:'B', lift:'sq', swapGroup:'sq_sec', name:'SSB安全杆深蹲 (护肩技术组)',
         note:'每周-1组；用SSB承接周中技术组，每周仅周六1次低杠。',
         w: [
           { work:{n:5,r:5,rpe:6,wt:r25(e.ssb*f(6,5))}, scheme:'5x5 @6 (护肩技术)' },
@@ -751,7 +893,7 @@ function buildPlan(e) {
           { work:{n:3,r:5,rpe:5.5,wt:r25(ST_SQ_W3*0.8*0.83)}, scheme:'3x5 (W4深蹲83%)' }
         ]
       },
-      { id:'st_d1_lat', day:0, cat:'辅助', lift:'acc', name:'高位下拉 / 垂直背部',
+      { id:'st_d1_lat', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_row', name:'高位下拉 / 垂直背部',
         note:'增力期配平：每周+1组；力竭减半法，W4取消力竭。',
         w: [
           { work:{n:3,r:10,rpe:9,wt:0}, scheme:'1x? @9 + 2x?(减半)' },
@@ -760,7 +902,7 @@ function buildPlan(e) {
           { work:{n:3,r:10,rpe:6,wt:0}, scheme:'3x10 @5/6/7 (不力竭)' }
         ]
       },
-      { id:'st_d1_tri', day:0, cat:'辅助', lift:'acc', name:'绳索三头下压',
+      { id:'st_d1_tri', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_tri', name:'绳索三头下压',
         note:'肩肘不适时留2次余力，不硬顶力竭。',
         w: [
           { work:{n:3,r:12,rpe:9,wt:0}, scheme:'1x12 @9 + 短间歇x2' },
@@ -769,8 +911,7 @@ function buildPlan(e) {
           { work:{n:2,r:12,rpe:6,wt:0}, scheme:'2x12 @6 (轻度恢复)' }
         ]
       },
-      // D2
-      { id:'st_d2_dl', day:1, cat:'主要', lift:'dl', name:'比赛硬拉 (S类)',
+      { id:'st_d2_dl', day:1, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉',
         note:'W1波谷@6 / W2单周波峰@9(配2组-12%后备) / W3极低疲劳波谷@7。',
         w: [
           { work:{n:4,r:3,rpe:6,wt:r25(e.dl*f(6,3))}, scheme:'波谷等强 4x3 @6' },
@@ -779,7 +920,7 @@ function buildPlan(e) {
           { work:{n:2,r:3,rpe:5.5,wt:r25(ST_DL_W2*0.8)}, scheme:'减载 2x3 (W2基准80%)' }
         ]
       },
-      { id:'st_d2_bp', day:1, cat:'次要', lift:'bp', name:'比赛卧推 (技术组)',
+      { id:'st_d2_bp', day:1, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (技术组)',
         note:'每周-1组；取周二卧推基准组83%，高速起杠。',
         w: [
           { work:{n:5,r:5,rpe:6,wt:r25(ST_BP_W1*0.83)}, scheme:'5x5 (D1基准83%)' },
@@ -788,7 +929,7 @@ function buildPlan(e) {
           { work:{n:3,r:5,rpe:5.5,wt:r25(r25(ST_BP_W3*0.8)*0.83)}, scheme:'3x5 (W4卧推83%)' }
         ]
       },
-      { id:'st_d2_fp', day:1, cat:'辅助', lift:'acc', name:'绳索面拉 + 侧平举 (护肩)',
+      { id:'st_d2_fp', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'绳索面拉 + 侧平举 (护肩)',
         note:'配平项：每周+1组；护肩核心动作。',
         w: [
           { work:{n:3,r:12,rpe:7,wt:0}, scheme:'1x12 @6/7/8' },
@@ -797,7 +938,7 @@ function buildPlan(e) {
           { work:{n:3,r:12,rpe:6,wt:0}, scheme:'1x12 @5/6/7' }
         ]
       },
-      { id:'st_d2_leg', day:1, cat:'辅助', lift:'acc', name:'腿屈伸 + 核心悬垂举腿',
+      { id:'st_d2_leg', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_leg', name:'腿屈伸 + 核心悬垂举腿',
         note:'配平项：每周+1组；W3周六冲重前可留余力。',
         w: [
           { work:{n:3,r:12,rpe:7,wt:0}, scheme:'1x12 @6/7/8 / 核心减半' },
@@ -806,8 +947,7 @@ function buildPlan(e) {
           { work:{n:2,r:12,rpe:5.5,wt:0}, scheme:'2x12 @5-6' }
         ]
       },
-      // D3
-      { id:'st_d3_sq', day:2, cat:'主要', lift:'sq', name:'比赛低杠深蹲 (S类)',
+      { id:'st_d3_sq', day:2, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
         note:'蹲前先做2组轻面拉；压肋骨吸气；若左肩痛立即改SSB；后备减12%。',
         w: [
           { top:{n:1,r:5,rpe:7,wt:ST_SQ_W1}, back:{n:4,r:5,wt:r25(ST_SQ_W1*0.88)}, scheme:'1x5@7 + 后备4x5(-12%)' },
@@ -816,7 +956,7 @@ function buildPlan(e) {
           { work:{n:3,r:5,rpe:5.5,wt:r25(ST_SQ_W3*0.8)}, scheme:'减载 3x5 (W3基准80%)' }
         ]
       },
-      { id:'st_d3_bp', day:2, cat:'次要', lift:'bp', name:'斯波托卧推 (A类)',
+      { id:'st_d3_bp', day:2, cat:'次要', tier:'A', lift:'bp', swapGroup:'bp_sec', name:'斯波托卧推',
         note:'升阶降重组：每周+1组；离胸2cm停顿。',
         w: [
           { work:{n:3,r:5,rpe:7.5,wt:r25(e.bp*f(7.5,5))}, scheme:'1x5 @6, @7, @8' },
@@ -825,7 +965,7 @@ function buildPlan(e) {
           { work:{n:3,r:5,rpe:6,wt:r25(ST_BP_W3*0.72)}, scheme:'1x5 @5/6/7' }
         ]
       },
-      { id:'st_d3_dl', day:2, cat:'次要', lift:'dl', name:'赤字硬拉 / 暂停硬拉 (A类)',
+      { id:'st_d3_dl', day:2, cat:'次要', tier:'A', lift:'dl', swapGroup:'dl_sec', name:'赤字硬拉 / 暂停硬拉',
         note:'不增减组；W3深蹲消耗大时可降至@6-7。',
         w: [
           { work:{n:3,r:3,rpe:8,wt:r25(e.dl_b*f(8,3))}, scheme:'1x3 @6, @7, @8' },
@@ -834,7 +974,7 @@ function buildPlan(e) {
           { work:{n:3,r:3,rpe:6,wt:r25(ST_DL_W2*0.7)}, scheme:'1x3 @5/6/7' }
         ]
       },
-      { id:'st_d3_row', day:2, cat:'辅助', lift:'acc', name:'坐姿划船 + 背部伸展',
+      { id:'st_d3_row', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 背部伸展',
         note:'配平项：每周+1组；维持拉推比>=1:1护肩。',
         w: [
           { work:{n:3,r:12,rpe:7,wt:0}, scheme:'1x12 @6/7/8' },
@@ -846,107 +986,107 @@ function buildPlan(e) {
     ]
   };
 
-  // --- PHASE 3: PK (3 weeks + Taper & Meet Day 2027-01-16) ---
-  const PK_BP_W1 = r25(e.bp * f(9, 2));
-  const PK_BP_W3 = r25(e.bp * f(9, 1));
-  const PK_DL_W2 = r25(e.dl * f(9, 1));
-  const PK_SQ_W1 = r25(e.sq * f(9, 2));
-  const PK_SQ_W3 = r25(e.sq * f(9, 1));
+  // --- PHASE 3: UPDATED PK (12/26 Sat Start -> 01/16 Sat Meet Day = Exact 21 Days) ---
+  const PK_SQ_W1 = r25(e.sq * f(8.5, 2)); // 12/26 启动日 1x2 @8.5-9
+  const PK_BP_W2 = r25(e.bp * f(9, 2));   // 12/29 推波峰Ⅰ 1x2 @9
+  const PK_DL_W2 = r25(e.dl * f(9, 1));   // 12/31 硬拉最终波峰 1x1 @9 (距赛16天)
+  const PK_BP_W3 = r25(e.bp * f(9, 1));   // 01/05 推最终定开把 1x1 @9 (距赛11天)
+  const PK_SQ_W3 = r25(e.sq * f(9, 1));   // 01/09 蹲最终定开把 1x1 @9 (距赛7天)
 
   const PK = {
-    name: '冲刺期 PK (3周+整理期)',
+    name: '冲刺期 PK (12/26–1/16)',
     dropPct: 0.15,
-    weeks: ['W1 (12/22-26)', 'W2 (12/29-1/2)', 'W3 (1/5-1/9)', 'W4 整理&比赛(1/16)'],
+    weeks: ['W1 启动(12/26)', 'W2 波峰Ⅰ(12/29-1/2)', 'W3 定开把(1/5-1/9)', 'W4 整理&比赛(1/16)'],
     days: ['D1 周二 推主', 'D2 周四 拉主', 'D3 周六 蹲主/比赛'],
     exercises: [
-      // D1
-      { id:'pk_d1_bp', day:0, cat:'主要', lift:'bp', name:'比赛暂停卧推 (S类)',
-        note:'W1/W3模拟比赛口令；后备组减15%；W4整理期(01/12)仅做4x2 70%神经校准，不留疲劳。',
+      // D1 (Tue: 12/29, 01/05, 01/12) — W1 has no Tue because deload ends Thu 12/24
+      { id:'pk_d1_bp', day:0, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
+        note:'W2(12/29)双次@9模拟口令；W3(01/05)单次@9锁定比赛开把；W4(01/12)整理期4x2 70%神经校准。',
         w: [
-          { top:{n:1,r:2,rpe:9,wt:PK_BP_W1}, back:{n:4,r:2,wt:r25(PK_BP_W1*0.85)}, scheme:'1x2@9 + 后备4x2(-15%)' },
-          { work:{n:5,r:3,rpe:7,wt:r25(e.bp*0.85)}, scheme:'波谷等重 5x3 85% e1RM' },
+          null,
+          { top:{n:1,r:2,rpe:9,wt:PK_BP_W2}, back:{n:3,r:2,wt:r25(PK_BP_W2*0.85)}, scheme:'1x2@9 + 后备3x2(-15%)' },
           { top:{n:1,r:1,rpe:9,wt:PK_BP_W3}, back:{n:2,r:1,wt:r25(PK_BP_W3*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' },
           { work:{n:4,r:2,rpe:5.5,wt:r25(e.bp*0.7)}, scheme:'Taper整理 4x2 70% e1RM' }
         ]
       },
-      { id:'pk_d1_sq', day:0, cat:'次要', lift:'sq', name:'比赛深蹲 / SSB (技术组)',
-        note:'按PK MRV=8校准为3组；肩紧可用SSB替代；W4整理期(01/12)用4x2 70%保持神经兴奋。',
+      { id:'pk_d1_sq', day:0, cat:'次要', tier:'A', lift:'sq', swapGroup:'sq_sec', name:'比赛深蹲 / SSB (技术组)',
+        note:'按PK MRV=8校准为3组；肩紧可点右上「换动作」切SSB；W4(01/12)用4x2 70%保持神经兴奋。',
         w: [
-          { work:{n:3,r:3,rpe:6,wt:r25(e.sq*0.75)}, scheme:'3x3 75% e1RM' },
+          null,
           { work:{n:3,r:2,rpe:6.5,wt:r25(e.sq*0.8)}, scheme:'3x2 80% e1RM' },
           { work:{n:3,r:1,rpe:7,wt:r25(e.sq*0.85)}, scheme:'3x1 85% e1RM' },
           { work:{n:4,r:2,rpe:5.5,wt:r25(e.sq*0.7)}, scheme:'Taper整理 4x2 70% e1RM' }
         ]
       },
-      { id:'pk_d1_acc', day:0, cat:'辅助', lift:'acc', name:'高位下拉 + 三头下压',
-        note:'冲刺期严控辅助疲劳；W4整理期彻底取消辅助，专注恢复。',
+      { id:'pk_d1_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_back_tri', name:'高位下拉 + 三头下压',
+        note:'冲刺期严控辅助疲劳；点击「换动作」可按器材自由替换；W4整理期彻底取消辅助。',
         w: [
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
+          null,
           { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
           { work:{n:2,r:10,rpe:6.5,wt:0}, scheme:'2x10 @6-7 (降量)' },
           null
         ]
       },
-      // D2
-      { id:'pk_d2_dl', day:1, cat:'主要', lift:'dl', name:'比赛硬拉 (S类)',
-        note:'W2(12/31)赛前16天波峰模拟二/三把；W3用6x1 75%维持启动通路；W4(01/14)2x1 55%极轻激活。',
+      // D2 (Thu: 12/31, 01/07, 01/14)
+      { id:'pk_d2_dl', day:1, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉',
+        note:'W2(12/31)距赛16天最终大拉波峰@9；W3(01/07)6x1 75%低疲劳维持；W4(01/14)2x1 55%极轻激活。',
         w: [
-          { work:{n:4,r:2,rpe:7,wt:r25(e.dl*0.85)}, scheme:'波谷等重 4x2 85% e1RM' },
+          null,
           { top:{n:1,r:1,rpe:9,wt:PK_DL_W2}, back:{n:2,r:1,wt:r25(PK_DL_W2*0.85)}, scheme:'1x1@9(最终大拉) + 后备2x1(-15%)' },
           { work:{n:6,r:1,rpe:6,wt:r25(e.dl*0.75)}, scheme:'波谷单次 6x1 75% e1RM' },
           { work:{n:2,r:1,rpe:5,wt:r25(e.dl*0.55)}, scheme:'Taper整理 2x1 55% e1RM' }
         ]
       },
-      { id:'pk_d2_bp', day:1, cat:'次要', lift:'bp', name:'比赛卧推 (技术组)',
+      { id:'pk_d2_bp', day:1, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (技术组)',
         note:'精准模拟比赛停顿口令；W4(01/14)做完3x1 65%后立即回家早睡充碳。',
         w: [
-          { work:{n:3,r:3,rpe:6,wt:r25(e.bp*0.75)}, scheme:'3x3 75% e1RM' },
+          null,
           { work:{n:3,r:2,rpe:6.5,wt:r25(e.bp*0.8)}, scheme:'3x2 80% e1RM' },
           { work:{n:3,r:1,rpe:7,wt:r25(e.bp*0.85)}, scheme:'3x1 85% e1RM' },
           { work:{n:3,r:1,rpe:5,wt:r25(e.bp*0.65)}, scheme:'Taper整理 3x1 65% e1RM' }
         ]
       },
-      { id:'pk_d2_acc', day:1, cat:'辅助', lift:'acc', name:'面拉 + 腿屈伸 + 核心',
-        note:'护肩维持；W4整理期彻底取消辅助，练完早睡充碳（碳水维持500g左右）。',
+      { id:'pk_d2_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'面拉 + 腿屈伸 + 核心',
+        note:'护肩维持；点击「换动作」可替换同级护肩/核心项；W4整理期彻底取消辅助。',
         w: [
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
+          null,
           { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
           { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @6 (极低疲劳)' },
           null
         ]
       },
-      // D3
-      { id:'pk_d3_sq', day:2, cat:'主要', lift:'sq', name:'比赛低杠深蹲 (S类)',
-        note:'蹲前2组轻面拉护肩；W3(01/09)赛前7天1x1@9锁定开把；W4(01/16)比赛日三把试举！',
+      // D3 (Sat: 12/26 Start, 01/02, 01/09, 01/16 Meet Day)
+      { id:'pk_d3_sq', day:2, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
+        note:'蹲前2组轻面拉护肩；12/26冲刺启动1x2@8.5-9；01/02波谷4x3@85%；01/09距赛7天1x1@9定开把；01/16比赛日！',
         w: [
-          { top:{n:1,r:2,rpe:9,wt:PK_SQ_W1}, back:{n:4,r:2,wt:r25(PK_SQ_W1*0.85)}, scheme:'1x2@9 + 后备4x2(-15%)' },
+          { top:{n:1,r:2,rpe:8.5,wt:PK_SQ_W1}, back:{n:3,r:2,wt:r25(PK_SQ_W1*0.85)}, scheme:'启动 1x2@8.5-9 + 后备3x2(-15%)' },
           { work:{n:4,r:3,rpe:7,wt:r25(e.sq*0.85)}, scheme:'波谷等重 4x3 85% e1RM' },
           { top:{n:1,r:1,rpe:9,wt:PK_SQ_W3}, back:{n:2,r:1,wt:r25(PK_SQ_W3*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' },
           { meet:[r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
         ]
       },
-      { id:'pk_d3_bp', day:2, cat:'次要', lift:'bp', name:'比赛卧推 (速度组 / 比赛)',
-        note:'W1-W3高速起杠；W4(01/16)比赛日卧推三把试举。',
+      { id:'pk_d3_bp', day:2, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (速度组 / 比赛)',
+        note:'12/26做4x2 72.5%找回停顿手感；W2-W3做3x2 70%高速起杠；01/16比赛日卧推三把试举。',
         w: [
-          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
+          { work:{n:4,r:2,rpe:6,wt:r25(e.bp*0.725)}, scheme:'4x2 72.5% e1RM (启动速度)' },
           { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
           { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
           { meet:[r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
         ]
       },
-      { id:'pk_d3_dl', day:2, cat:'次要', lift:'dl', name:'比赛硬拉 (速度组 / 比赛)',
-        note:'W1-W2极轻单次技术校准；W3取消(周四已做6x1)；W4(01/16)比赛日硬拉三把试举。',
+      { id:'pk_d3_dl', day:2, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (速度组 / 比赛)',
+        note:'12/26与01/02极轻单次技术校准（为12/31大拉预热/排酸）；W3取消；01/16比赛日硬拉三把试举。',
         w: [
-          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.6)}, scheme:'3x1 60% e1RM (校准)' },
-          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.6)}, scheme:'3x1 60% e1RM (校准)' },
+          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.65)}, scheme:'3x1 65% e1RM (技术预热)' },
+          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.6)}, scheme:'3x1 60% e1RM (排酸校准)' },
           null,
           { meet:[r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
         ]
       },
-      { id:'pk_d3_acc', day:2, cat:'辅助', lift:'acc', name:'坐姿划船 + 轻度面拉',
-        note:'释放低杠后肩部张力；W4比赛日取消辅助。',
+      { id:'pk_d3_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 轻度面拉',
+        note:'释放低杠后肩部张力；点击「换动作」可替换为胸托划船/弹力带外旋等；W4比赛日取消辅助。',
         w: [
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
+          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8 (护肩)' },
           { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
           { work:{n:2,r:12,rpe:5.5,wt:0}, scheme:'2x12 @5-6 (护肩)' },
           null
@@ -957,7 +1097,6 @@ function buildPlan(e) {
   return { HY, ST, PK };
 }
 
-// Generate default per-set rows for an exercise week spec
 function defaultRowsForSpec(spec) {
   if (!spec) return [];
   const rows = [];
@@ -996,8 +1135,93 @@ function getExerciseRows(phase, w, d, ex, spec) {
   }
   return state.logs[key];
 }
+function getDisplayExInfo(phase, w, d, ex) {
+  const key = getLogKey(phase, w, d, ex.id);
+  const sw = state.swaps[key] || state.swaps['SLOT_' + ex.id];
+  if (sw) return { name: sw.name, tier: sw.tier || ex.tier, isSwapped: true };
+  return { name: ex.name, tier: ex.tier, isSwapped: false };
+}
 
-// ==================== 4. HELPERS (COUNTDOWN, DOTS, IPF GL, PLATES) ====================
+// ==================== 5. SWAP EXERCISE MODAL ====================
+let activeSwapCtx = null;
+function openSwapModal(phase, w, d, exId, defaultName, defaultTier, swapGroup) {
+  activeSwapCtx = { phase, w, d, exId, defaultName, defaultTier, swapGroup };
+  const key = getLogKey(phase, w, d, exId);
+  const current = state.swaps[key] || state.swaps['SLOT_' + exId] || { name: defaultName, tier: defaultTier };
+  const options = SWAP_LIBRARY[swapGroup] || SWAP_LIBRARY.acc_row;
+
+  const body = document.getElementById('swapModalBody');
+  body.innerHTML = `
+    <div class="section-title">
+      <span>🔄 替换动作（保留已填组数）</span>
+      <button class="collapse-btn" onclick="closeSwapModal()">关闭</button>
+    </div>
+    <p class="muted" style="margin:0 0 10px;">原计划默认：<b>${defaultName}</b>（${defaultTier}级）。下方可直接点选同级替代动作，或输入自定义动作：</p>
+    <div>
+      ${options.map((opt, idx) => `
+        <button class="swap-option ${current.name === opt.name ? 'selected' : ''}" onclick="applySwapPreset(${idx})">
+          <span>${opt.name}</span>
+          <span class="tier-badge tier-${opt.tier}">${opt.tier}级</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="swap-custom-row">
+      <input type="text" id="customSwapInput" placeholder="输入自定义动作名称（如：固定器械划船）" value="${options.some(o=>o.name===current.name)?'':current.name}">
+      <button onclick="applySwapCustom()">确定</button>
+    </div>
+    <div class="switch-row">
+      <span>仅替换本次训练（不勾选则同步替换该动作槽位）</span>
+      <input type="checkbox" id="swapSingleOnly" checked style="width:20px;height:20px;accent-color:var(--accent);">
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn-sec" onclick="resetSwapDefault()">恢复原计划默认动作</button>
+    </div>
+  `;
+  document.getElementById('swapModal').classList.add('open');
+}
+function closeSwapModal() {
+  document.getElementById('swapModal').classList.remove('open');
+}
+function saveSwapChoice(name, tier) {
+  if (!activeSwapCtx) return;
+  const { phase, w, d, exId } = activeSwapCtx;
+  const singleOnly = document.getElementById('swapSingleOnly')?.checked;
+  const key = getLogKey(phase, w, d, exId);
+  if (singleOnly) {
+    state.swaps[key] = { name, tier };
+  } else {
+    delete state.swaps[key];
+    state.swaps['SLOT_' + exId] = { name, tier };
+  }
+  saveState();
+  closeSwapModal();
+  render();
+  showToast(`已替换为：${name} (${tier}级)`);
+}
+function applySwapPreset(idx) {
+  if (!activeSwapCtx) return;
+  const options = SWAP_LIBRARY[activeSwapCtx.swapGroup] || SWAP_LIBRARY.acc_row;
+  const opt = options[idx];
+  if (opt) saveSwapChoice(opt.name, opt.tier);
+}
+function applySwapCustom() {
+  if (!activeSwapCtx) return;
+  const val = (document.getElementById('customSwapInput')?.value || '').trim();
+  if (!val) { showToast('请输入动作名称'); return; }
+  saveSwapChoice(val, activeSwapCtx.defaultTier);
+}
+function resetSwapDefault() {
+  if (!activeSwapCtx) return;
+  const { phase, w, d, exId } = activeSwapCtx;
+  delete state.swaps[getLogKey(phase, w, d, exId)];
+  delete state.swaps['SLOT_' + exId];
+  saveState();
+  closeSwapModal();
+  render();
+  showToast('已恢复原计划默认动作');
+}
+
+// ==================== 6. HELPERS (COUNTDOWN, DOTS, IPF GL, PLATES) ====================
 function getDaysToComp() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1045,7 +1269,7 @@ function renderPlatesHtml(kg) {
   return plates.map(p => `<span class="plate ${p.cls}">${p.txt}</span>`).join('');
 }
 
-// ==================== 5. REST TIMER (WEB AUDIO OFFLINE BEEP) ====================
+// ==================== 7. REST TIMER ====================
 let timerSec = 180;
 let timerLeft = 180;
 let timerInterval = null;
@@ -1139,7 +1363,7 @@ function toggleAutoTimer(v) {
   saveState();
 }
 
-// ==================== 6. INTERACTIVE HANDLERS ====================
+// ==================== 8. INTERACTIVE HANDLERS ====================
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1170,7 +1394,6 @@ function updateSetField(key, idx, field, value) {
   if (!rows || !rows[idx]) return;
   rows[idx][field] = value;
   saveState();
-  // If top set changed, re-render smart banner without losing focus if possible
   if (idx === 0 && rows[0].kind === 'top') {
     const banner = document.getElementById('smart_' + key);
     if (banner) banner.innerHTML = buildSmartBannerInner(key, rows);
@@ -1249,7 +1472,7 @@ function buildSmartBannerInner(key, rows) {
   `;
 }
 
-// ==================== 7. RENDER WORKOUT LIST ====================
+// ==================== 9. RENDER WORKOUT LIST ====================
 function renderExercisesBlock(phase, w, d, plans) {
   const phaseObj = plans[phase];
   const dayExs = phaseObj.exercises.filter(ex => ex.day === d && ex.w[w] !== null);
@@ -1263,6 +1486,12 @@ function renderExercisesBlock(phase, w, d, plans) {
   const pct = totalSets ? Math.round(doneSets / totalSets * 100) : 0;
 
   let html = `
+    <div class="tier-legend">
+      <span class="tier-badge tier-S">S级</span><span>比赛主项</span>
+      <span class="tier-badge tier-A">A级</span><span>高特异变式</span>
+      <span class="tier-badge tier-B">B级</span><span>护肩/增肌变式</span>
+      <span class="tier-badge tier-C">C级</span><span>辅助可换</span>
+    </div>
     <div class="card progress-card">
       <div class="progress-head">
         <span>本日逐组打卡进度</span>
@@ -1284,6 +1513,7 @@ function renderExercisesBlock(phase, w, d, plans) {
     const isCollapsed = !!state.collapsed[key];
     const allDone = rows.length > 0 && rows.every(r => r.done);
     const exDoneCnt = rows.filter(r => r.done).length;
+    const disp = getDisplayExInfo(phase, w, d, ex);
 
     const catCls = ex.cat === '主要' ? 'tag-main' : (ex.cat === '次要' ? 'tag-sec' : 'tag-acc');
     let refText = '自选重量';
@@ -1293,18 +1523,24 @@ function renderExercisesBlock(phase, w, d, plans) {
     else if (spec.work && spec.work.wt) refText = `${spec.work.wt} kg`;
 
     const hasBackoff = rows.some(r => r.kind === 'back') && rows[0] && rows[0].kind === 'top';
+    const canSwap = !!ex.swapGroup;
+    const safeDefName = ex.name.replace(/'/g, "\\'");
 
     html += `
       <div class="ex-card ${allDone ? 'all-done' : ''}">
         <div class="ex-head">
           <div>
             <div class="ex-badges">
+              <span class="tier-badge tier-${disp.tier}">${disp.tier}级</span>
               <span class="tag ${catCls}">${ex.cat}</span>
               <span class="tag-scheme">${spec.scheme}</span>
             </div>
-            <h3 class="ex-title">${ex.name}</h3>
+            <h3 class="ex-title">${disp.name}${disp.isSwapped ? '<span class="swapped-tag">已替换</span>' : ''}</h3>
           </div>
-          <button class="collapse-btn" onclick="toggleCollapse('${key}')">${isCollapsed ? `展开 (${exDoneCnt}/${rows.length})` : '收起'}</button>
+          <div class="ex-head-btns">
+            ${canSwap ? `<button class="swap-btn" onclick="openSwapModal('${phase}',${w},${d},'${ex.id}','${safeDefName}','${ex.tier}','${ex.swapGroup}')">🔄 换动作</button>` : ''}
+            <button class="collapse-btn" onclick="toggleCollapse('${key}')">${isCollapsed ? `展开(${exDoneCnt}/${rows.length})` : '收起'}</button>
+          </div>
         </div>
 
         <div class="ref-bar">
@@ -1348,21 +1584,30 @@ function renderExercisesBlock(phase, w, d, plans) {
   return html;
 }
 
-// ==================== 8. TAB VIEWS ====================
+// ==================== 10. TAB VIEWS ====================
+function selectPeakWeek(idx) {
+  state.peakWeek = idx;
+  const avail = PEAK_CALENDAR[idx].daysAvailable;
+  if (!avail.includes(state.peakDay)) state.peakDay = avail[0];
+  saveState();
+  render();
+}
+
 function renderPeakTab(plans) {
   const daysLeft = getDaysToComp();
   const w = state.peakWeek;
-  const d = state.peakDay;
   const cal = PEAK_CALENDAR[w];
+  if (!cal.daysAvailable.includes(state.peakDay)) state.peakDay = cal.daysAvailable[0];
+  const d = state.peakDay;
   const tot = state.e1rm.sq + state.e1rm.bp + state.e1rm.dl;
 
   let html = `
     <div class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="hero-badge">冲刺期 PK_AL · ${cal.tag}</span>
+          <span class="hero-badge">12/26开练 · 精准3周冲刺</span>
           <h2 class="hero-title">赛前冲刺与整理期</h2>
-          <p class="hero-sub">目标比赛：${state.compDate}（周六）· 每周三练护肩排布</p>
+          <p class="hero-sub">${cal.tag}</p>
         </div>
         <div class="countdown-box">
           <div class="countdown-num">${daysLeft >= 0 ? daysLeft : 0}</div>
@@ -1377,11 +1622,13 @@ function renderPeakTab(plans) {
     </div>
 
     <div class="chip-row">
-      ${PEAK_CALENDAR.map((c, idx) => `<button class="chip ${w===idx?'active':''}" onclick="state.peakWeek=${idx};saveState();render()">${c.label}</button>`).join('')}
+      ${PEAK_CALENDAR.map((c, idx) => `<button class="chip ${w===idx?'active':''}" onclick="selectPeakWeek(${idx})">${c.label}</button>`).join('')}
     </div>
 
-    <div class="day-row">
-      ${plans.PK.days.map((dn, idx) => `<button class="day-btn ${d===idx?'active':''}" onclick="state.peakDay=${idx};saveState();render()">${dn}</button>`).join('')}
+    <div class="day-row ${cal.daysAvailable.length===1?'single-day':''}">
+      ${cal.daysAvailable.map(dayIdx => `
+        <button class="day-btn ${d===dayIdx?'active':''}" onclick="state.peakDay=${dayIdx};saveState();render()">${plans.PK.days[dayIdx]}</button>
+      `).join('')}
     </div>
 
     <div class="meta-strip">
@@ -1390,7 +1637,16 @@ function renderPeakTab(plans) {
     </div>
   `;
 
-  if (w === 3) {
+  if (w === 0) {
+    html += `
+      <div class="card" style="background:var(--blue-soft);border-color:rgba(0,122,255,0.3);">
+        <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:4px;">🚀 12/26 冲刺启动日说明</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.5;">
+          周四(12/24)刚完成增力期最后一次减载，周六(12/26)距赛正好 21 天。本日以低杠深蹲 1x2@8.5-9 启动神经兴奋，配轻卧推与轻硬拉，为下周 12/31 最终硬拉大波峰蓄力。
+        </div>
+      </div>
+    `;
+  } else if (w === 3) {
     html += `
       <div class="card" style="background:var(--accent-soft);border-color:rgba(255,149,0,0.35);">
         <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px;">⚡ W4 赛前整理期（Taper）执行铁律</div>
@@ -1405,14 +1661,29 @@ function renderPeakTab(plans) {
   return html;
 }
 
+function selectPlanPhase(k) {
+  state.planPhase = k;
+  state.planWeek = 0;
+  state.planDay = (k === 'PK') ? 2 : 0;
+  saveState();
+  render();
+}
+function selectPlanWeek(idx) {
+  state.planWeek = idx;
+  if (state.planPhase === 'PK' && idx === 0) state.planDay = 2;
+  saveState();
+  render();
+}
+
 function renderPlanTab(plans) {
   const ph = state.planPhase;
   const pObj = plans[ph];
   if (state.planWeek >= pObj.weeks.length) state.planWeek = 0;
   const w = state.planWeek;
+  const availDays = (ph === 'PK') ? PEAK_CALENDAR[w].daysAvailable : [0, 1, 2];
+  if (!availDays.includes(state.planDay)) state.planDay = availDays[0];
   const d = state.planDay;
 
-  // Calculate weekly effective sets per lift
   const vol = { sq: 0, bp: 0, dl: 0 };
   pObj.exercises.forEach(ex => {
     const spec = ex.w[w];
@@ -1425,33 +1696,33 @@ function renderPlanTab(plans) {
     vol[ex.lift] += cnt;
   });
   const mm = MEV_MRV[ph];
-  const isDeload = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && w === 3);
+  const isSpecial = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && (w === 0 || w === 3));
 
   const volCard = (name, val, range) => {
-    const ok = isDeload || (val >= range[0] && val <= range[1]);
+    const ok = isSpecial || (val >= range[0] && val <= range[1]);
     return `
       <div class="vol-item">
         <div class="vol-name">${name}有效组</div>
         <div class="vol-num ${ok ? 'vol-ok' : 'vol-warn'}">${val} 组</div>
-        <div class="vol-range">${isDeload ? '减载/整理周' : `MEV ${range[0]} – MRV ${range[1]}`}</div>
+        <div class="vol-range">${isSpecial ? (ph==='PK'&&w===0?'单日启动周':'减载/整理周') : `MEV ${range[0]} – MRV ${range[1]}`}</div>
       </div>
     `;
   };
 
   let html = `
     <div class="chip-row">
-      ${['HY','ST','PK'].map(k => `<button class="chip ${ph===k?'active':''}" onclick="state.planPhase='${k}';state.planWeek=0;saveState();render()">${plans[k].name}</button>`).join('')}
+      ${['HY','ST','PK'].map(k => `<button class="chip ${ph===k?'active':''}" onclick="selectPlanPhase('${k}')">${plans[k].name}</button>`).join('')}
     </div>
     <div class="chip-row">
-      ${pObj.weeks.map((wk, idx) => `<button class="chip ${w===idx?'active':''}" onclick="state.planWeek=${idx};saveState();render()">${wk}</button>`).join('')}
+      ${pObj.weeks.map((wk, idx) => `<button class="chip ${w===idx?'active':''}" onclick="selectPlanWeek(${idx})">${wk}</button>`).join('')}
     </div>
     <div class="vol-grid">
       ${volCard('深蹲', vol.sq, mm.sq)}
       ${volCard('卧推', vol.bp, mm.bp)}
       ${volCard('硬拉', vol.dl, mm.dl)}
     </div>
-    <div class="day-row">
-      ${pObj.days.map((dn, idx) => `<button class="day-btn ${d===idx?'active':''}" onclick="state.planDay=${idx};saveState();render()">${dn}</button>`).join('')}
+    <div class="day-row ${availDays.length===1?'single-day':''}">
+      ${availDays.map(idx => `<button class="day-btn ${d===idx?'active':''}" onclick="state.planDay=${idx};saveState();render()">${pObj.days[idx]}</button>`).join('')}
     </div>
   `;
 
@@ -1504,7 +1775,7 @@ function renderMeetTab() {
     <div class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="hero-badge">比赛日 2027-01-16 · 体重 ${state.bw} kg</span>
+          <span class="hero-badge">比赛日 ${state.compDate} · 体重 ${state.bw} kg</span>
           <h2 class="hero-title">目标总成绩：${totalThird} kg</h2>
           <p class="hero-sub">开把保底总成绩：${totalOpen} kg</p>
         </div>
@@ -1524,7 +1795,7 @@ function renderMeetTab() {
     html += `
       <div class="card meet-lift-card">
         <div class="section-title">
-          <span>${lf.name}</span>
+          <span><span class="tier-badge tier-S" style="margin-right:6px;">S级</span>${lf.name}</span>
           <span class="muted">当前 e1RM: ${lf.e1} kg</span>
         </div>
         <div class="meet-grid">
@@ -1686,12 +1957,12 @@ function renderProfileTab() {
     <div class="card">
       <div class="section-title"><span>当前 e1RM 输入区（实时联动全表）</span></div>
       <div class="form-grid">
-        <div class="field"><label>比赛低杠深蹲 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.sq}" onchange="updateProfileField('sq',this.value)"></div>
-        <div class="field"><label>SSB安全杆深蹲 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.ssb}" onchange="updateProfileField('ssb',this.value)"></div>
-        <div class="field"><label>比赛暂停卧推 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.bp}" onchange="updateProfileField('bp',this.value)"></div>
-        <div class="field"><label>比赛硬拉 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.dl}" onchange="updateProfileField('dl',this.value)"></div>
-        <div class="field"><label>宽距/上斜卧推 B类 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.bp_b}" onchange="updateProfileField('bp_b',this.value)"></div>
-        <div class="field"><label>RDL/赤字硬拉 B类 (kg)</label><input type="number" step="2.5" inputmode="decimal" value="${e.dl_b}" onchange="updateProfileField('dl_b',this.value)"></div>
+        <div class="field"><label>比赛低杠深蹲 (S级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.sq}" onchange="updateProfileField('sq',this.value)"></div>
+        <div class="field"><label>SSB安全杆深蹲 (B级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.ssb}" onchange="updateProfileField('ssb',this.value)"></div>
+        <div class="field"><label>比赛暂停卧推 (S级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.bp}" onchange="updateProfileField('bp',this.value)"></div>
+        <div class="field"><label>比赛硬拉 (S级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.dl}" onchange="updateProfileField('dl',this.value)"></div>
+        <div class="field"><label>宽距/上斜卧推 (B级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.bp_b}" onchange="updateProfileField('bp_b',this.value)"></div>
+        <div class="field"><label>RDL/赤字硬拉 (B/A级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.dl_b}" onchange="updateProfileField('dl_b',this.value)"></div>
         <div class="field"><label>当前体重 (kg)</label><input type="number" step="0.5" inputmode="decimal" value="${state.bw}" onchange="updateProfileField('bw',this.value)"></div>
         <div class="field"><label>目标比赛日期</label><input type="date" value="${state.compDate}" onchange="updateProfileField('compDate',this.value)"></div>
       </div>
@@ -1699,7 +1970,7 @@ function renderProfileTab() {
 
     <div class="card">
       <div class="section-title"><span>本地数据备份（100% 离线存储）</span></div>
-      <p class="muted" style="margin:0 0 10px;">所有记录仅保存在本机浏览器 localStorage。所有数据 100% 存储在 iPhone 本机，不上传云端。请固定从主屏幕图标打开，并定期导出 JSON 备份。</p>
+      <p class="muted" style="margin:0 0 10px;">所有数据 100% 存储在 iPhone 本机，不上传云端。请固定从主屏幕图标打开，并定期导出 JSON 备份。</p>
       <div class="btn-row">
         <button class="btn-primary" onclick="exportJSON()">导出 JSON 备份</button>
         <button class="btn-sec" onclick="triggerImportJSON()">导入 JSON 恢复</button>
@@ -1710,28 +1981,24 @@ function renderProfileTab() {
     </div>
 
     <div class="card">
-      <div class="section-title"><span>执行手册与护肩指南</span></div>
+      <div class="section-title"><span>动作分级标准与执行手册</span></div>
       <details class="manual-item" open>
-        <summary>一、基准组与后备组疲劳管理协议</summary>
-        <p><b>疲劳停止法：</b>向上加重至恰好以目标次数命中目标 RPE。条件1（未达目标RPE）：微增重再做1组，后备组相应减1组；条件2（未达目标次数已到目标RPE）：立刻停组，用「RPE计算」页反推当日 e1RM 与后备重。<br><b>基准降重法：</b>增肌期减 10%｜增力期减 12%｜冲刺期减 15%。</p>
+        <summary>一、S / A / B / C 动作分级说明</summary>
+        <p><b>S级（比赛主项）：</b>完全符合比赛规则的三大项（低杠深蹲、暂停卧推、比赛硬拉），冲刺期占比最高。<br><b>A级（高特异变式）：</b>针对特定薄弱点的高迁移变式（斯波托卧推、暂停深蹲、赤字/暂停硬拉等），用于增力期与冲刺期技术巩固。<br><b>B级（增肌/护肩变式）：</b>高肌肥大回报、低关节磨损变式（SSB、高杠深蹲、宽/窄距/上斜卧推、RDL），储备/增肌期主力。<br><b>C级（辅助/护肩/孤立）：</b>背部拉推配平、肩袖外旋、三头、腿屈伸及核心，可根据器材自由点击「🔄 换动作」替换。</p>
       </details>
       <details class="manual-item">
-        <summary>二、交替错峰铁律与配平规则</summary>
-        <p>波谷周（RPE 6–6.5）的核心任务是为另一项的波峰周攒恢复预算。波谷周体感再轻也绝不临时加测极限单次。次要变式采用升阶降重组（@6/@7/@8后降5%），辅助采用升阶等重或力竭减半法。</p>
+        <summary>二、基准组与后备组疲劳管理协议</summary>
+        <p><b>疲劳停止法：</b>向上加重至恰好以目标次数命中目标 RPE。条件1（未达目标RPE）：微增重再做1组，后备组相应减1组；条件2（未达目标次数已到目标RPE）：立刻停组，用「RPE计算」页反推当日 e1RM 与后备重。<br><b>基准降重法：</b>增肌期减 10%｜增力期减 12%｜冲刺期减 15%。</p>
       </details>
       <details class="manual-item">
         <summary>三、护肩执行要点与安全红线</summary>
         <p>1. 增肌期全程 SSB/高杠零低杠暴露；增力期仅周六 1 次低杠，周二技术组用 SSB 承接。<br>2. 低杠前先做 2 组×15 次极轻面拉与肩外旋；在能夹紧上背的前提下适当放宽握距或采用空握，蹲完主项插做 1–2 组轻面拉减压。<br>3. 若出现左肩/肘部持续疼痛、肿胀或麻木，立即停止相关负重动作并咨询专业医生或康复师。</p>
       </details>
-      <details class="manual-item">
-        <summary>四、GPP 基本体能建议（周三/五/日可选）</summary>
-        <p><b>有氧基础：</b>单车/划船机/爬坡 20–30 分钟 RPE 5–6（增肌2-3次，增力1-2次，冲刺0-1次，Taper为0）。<br><b>护肩组织耐受：</b>绳索面拉、肩袖外旋、Y字抬举 2–3×12–20 RPE 5–6（冲刺期1–2次）。</p>
-      </details>
     </div>
   `;
 }
 
-// ==================== 9. MAIN RENDER ====================
+// ==================== 11. MAIN RENDER ====================
 function render() {
   const plans = buildPlan(state.e1rm);
   const main = document.getElementById('appMain');
@@ -1764,7 +2031,9 @@ render();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if (reg && reg.update) reg.update();
+    }).catch(() => {});
   });
 }
 </script>
