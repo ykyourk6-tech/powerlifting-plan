@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="力量举计划">
 <meta name="theme-color" content="#0B0F19" id="metaThemeColor">
-<title>力量举周期化训练 · 12/26冲刺备赛版</title>
+<title>力量举周期化训练 · 12/26冲刺备赛版 v3</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -16,7 +16,7 @@
   --bg: #F2F4F8;
   --surface: #FFFFFF;
   --surface-2: #F7F8FA;
-  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-glass: rgba(255, 255, 255, 0.88);
   --text: #0F172A;
   --text-2: #475569;
   --text-3: #94A3B8;
@@ -35,7 +35,6 @@
   --teal-soft: rgba(13, 148, 136, 0.13);
   --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
   --radius: 18px;
-  --radius-sm: 12px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -43,7 +42,7 @@
   --bg: #0B0F19;
   --surface: #151C2C;
   --surface-2: #1E273B;
-  --surface-glass: rgba(21, 28, 44, 0.88);
+  --surface-glass: rgba(21, 28, 44, 0.90);
   --text: #F8FAFC;
   --text-2: #CBD5E1;
   --text-3: #64748B;
@@ -65,12 +64,13 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0;
+  width: 100%; max-width: 100vw; overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background: var(--bg); color: var(--text);
   min-height: 100vh; overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }
-button, input, select { font-family: inherit; }
+button, input, select { font-family: inherit; max-width: 100%; }
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; }
@@ -78,68 +78,81 @@ input[type="number"] { -moz-appearance: textfield; }
 /* App Shell */
 .app-header {
   position: sticky; top: 0; z-index: 40;
-  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  width: 100%; max-width: 100vw;
+  padding: calc(var(--safe-top) + 10px) 14px 10px;
   background: var(--surface-glass);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
+.header-left { min-width: 0; flex: 1; }
 .header-left .eyebrow {
   font-size: 11px; font-weight: 700; color: var(--accent);
-  letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px;
+  letter-spacing: 0.2px; display: flex; align-items: center; gap: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
-.header-left h1 { margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-.header-actions { display: flex; align-items: center; gap: 8px; }
+.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.header-left h1 {
+  margin: 2px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .pill-btn {
   border: 1px solid var(--border); background: var(--accent-soft); color: var(--accent);
-  font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
-  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
 }
 .pill-btn.running { background: var(--accent); color: #fff; border-color: transparent; animation: pulse 1.6s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.82; } }
 .icon-btn {
-  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
-  background: var(--surface-2); color: var(--text); font-size: 16px;
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 15px;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  flex-shrink: 0;
 }
 
 .main-content {
-  max-width: 680px; margin: 0 auto;
-  padding: 14px 14px calc(92px + var(--safe-bottom));
+  width: 100%; max-width: 680px; margin: 0 auto;
+  padding: 12px 12px calc(92px + var(--safe-bottom));
+  overflow-x: hidden;
 }
 
 /* Bottom Tab Bar */
 .tab-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  padding: 8px 6px calc(8px + var(--safe-bottom));
+  width: 100%; max-width: 100vw;
+  padding: 8px 4px calc(8px + var(--safe-bottom));
   background: var(--surface-glass);
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .tab-item {
   border: none; background: transparent; color: var(--text-3);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 4px 2px; cursor: pointer; font-size: 10px; font-weight: 600;
-  transition: color 0.15s;
+  transition: color 0.15s; min-width: 0;
 }
 .tab-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tab-item.active { color: var(--accent); }
 
 /* Cards & Common */
 .card {
+  width: 100%; max-width: 100%; overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
   box-shadow: var(--shadow);
 }
 .hero-card {
+  width: 100%; max-width: 100%; overflow: hidden;
   background: linear-gradient(135deg, #111827 0%, #1F2937 60%, #2C1D0E 100%);
   color: #F8FAFC; border: 1px solid rgba(255, 159, 10, 0.28);
-  border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
   box-shadow: 0 10px 28px rgba(0,0,0,0.22);
 }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hero-top > div:first-child { min-width: 0; flex: 1; }
 .hero-badge {
   display: inline-block; font-size: 11px; font-weight: 700;
   background: rgba(255, 159, 10, 0.22); color: #FFB340;
@@ -149,42 +162,42 @@ input[type="number"] { -moz-appearance: textfield; }
 .hero-sub { font-size: 12px; color: #CBD5E1; margin: 0; line-height: 1.45; }
 .countdown-box {
   text-align: right; background: rgba(255,255,255,0.08);
-  padding: 8px 12px; border-radius: 14px; min-width: 82px;
+  padding: 8px 11px; border-radius: 14px; min-width: 76px; flex-shrink: 0;
 }
-.countdown-num { font-size: 26px; font-weight: 900; color: #FF9F0A; line-height: 1.05; }
+.countdown-num { font-size: 25px; font-weight: 900; color: #FF9F0A; line-height: 1.05; }
 .countdown-lbl { font-size: 11px; color: #CBD5E1; margin-top: 2px; }
 .hero-metrics {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px;
   padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);
 }
-.hm-item { text-align: center; }
+.hm-item { text-align: center; min-width: 0; }
 .hm-val { font-size: 15px; font-weight: 800; color: #fff; }
 .hm-lbl { font-size: 10px; color: #94A3B8; margin-top: 2px; }
 
 /* Horizontal chips & Segmented */
 .chip-row {
-  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
-  scrollbar-width: none;
+  display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
 }
 .chip-row::-webkit-scrollbar { display: none; }
 .chip {
   flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
   color: var(--text-2); font-size: 12px; font-weight: 700;
-  padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
 }
 .chip.active { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(255, 149, 0, 0.3); }
 
-.day-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.day-row.single-day { grid-template-columns: 1fr; }
+.day-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+.day-row.four-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .day-btn {
   border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-  font-size: 12px; font-weight: 700; padding: 10px 6px; border-radius: 13px; cursor: pointer;
-  text-align: center;
+  font-size: 12px; font-weight: 700; padding: 9px 4px; border-radius: 12px; cursor: pointer;
+  text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .day-btn.active { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
 
 .meta-strip {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
   font-size: 12px; color: var(--text-2); margin-bottom: 10px; padding: 0 2px;
 }
 
@@ -193,11 +206,11 @@ input[type="number"] { -moz-appearance: textfield; }
   display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
   font-size: 11px; color: var(--text-2); margin-bottom: 10px;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; padding: 8px 10px;
+  border-radius: 12px; padding: 8px 10px; width: 100%;
 }
 .tier-badge {
   font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
-  letter-spacing: 0.2px; display: inline-flex; align-items: center;
+  letter-spacing: 0.2px; display: inline-flex; align-items: center; flex-shrink: 0;
 }
 .tier-S { background: linear-gradient(135deg, #FF3B30, #FF9500); color: #fff; }
 .tier-A { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(175,82,222,0.3); }
@@ -212,22 +225,22 @@ input[type="number"] { -moz-appearance: textfield; }
 
 /* Exercise Card (Per-Set Logging) */
 .ex-card {
+  width: 100%; max-width: 100%; overflow: hidden;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  border-radius: var(--radius); padding: 13px; margin-bottom: 12px;
   box-shadow: var(--shadow); transition: border-color 0.2s;
 }
 .ex-card.all-done { border-color: var(--green); }
 .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.ex-head-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ex-head > div:first-child { min-width: 0; flex: 1; }
+.ex-head-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .ex-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
-.tag {
-  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-}
+.tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
 .tag-main { background: var(--accent-soft); color: var(--accent); }
 .tag-sec { background: var(--blue-soft); color: var(--blue); }
 .tag-acc { background: var(--surface-2); color: var(--text-2); }
 .tag-scheme { font-size: 12px; font-weight: 700; color: var(--accent); }
-.ex-title { font-size: 16px; font-weight: 800; margin: 0; line-height: 1.3; }
+.ex-title { font-size: 16px; font-weight: 800; margin: 0; line-height: 1.3; word-break: break-word; }
 .ex-title .swapped-tag {
   font-size: 10px; font-weight: 700; background: var(--purple-soft); color: var(--purple);
   padding: 1px 6px; border-radius: 5px; margin-left: 6px; vertical-align: middle;
@@ -235,18 +248,18 @@ input[type="number"] { -moz-appearance: textfield; }
 .ex-card.all-done .ex-title { color: var(--green); }
 .collapse-btn {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
-  font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9px; cursor: pointer;
+  font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 9px; cursor: pointer; white-space: nowrap;
 }
 .swap-btn {
   border: 1px solid rgba(13,148,136,0.3); background: var(--teal-soft); color: var(--teal);
-  font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 9px; cursor: pointer;
+  font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 9px; cursor: pointer; white-space: nowrap;
 }
 .ref-bar {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  background: var(--surface-2); border-radius: 11px; padding: 8px 11px;
+  background: var(--surface-2); border-radius: 11px; padding: 8px 10px;
   margin-top: 10px; font-size: 12px;
 }
-.ref-bar .ref-lbl { color: var(--text-2); }
+.ref-bar .ref-lbl { color: var(--text-2); flex-shrink: 0; }
 .ref-bar .ref-val { font-weight: 800; color: var(--blue); text-align: right; }
 .ex-note { font-size: 12px; color: var(--text-2); margin: 8px 0 0; line-height: 1.45; }
 
@@ -261,15 +274,15 @@ input[type="number"] { -moz-appearance: textfield; }
 .smart-info b { color: var(--accent); }
 .smart-btn {
   border: none; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
-  padding: 5px 10px; border-radius: 8px; cursor: pointer;
+  padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 
-/* Per-Set Table */
-.set-table { margin-top: 10px; }
+/* Per-Set Table (Strict minmax(0,1fr) to prevent iOS overflow) */
+.set-table { margin-top: 10px; width: 100%; }
 .set-header, .set-row {
   display: grid;
-  grid-template-columns: 54px 1fr 56px 56px 38px 24px;
-  gap: 6px; align-items: center;
+  grid-template-columns: 46px minmax(0, 1fr) 48px 48px 34px 20px;
+  gap: 5px; align-items: center; width: 100%;
 }
 .set-header {
   font-size: 11px; font-weight: 700; color: var(--text-3);
@@ -282,11 +295,11 @@ input[type="number"] { -moz-appearance: textfield; }
   transition: background 0.15s;
 }
 .set-row:last-child { border-bottom: none; }
-.set-row.done { background: var(--green-soft); border-radius: 10px; padding-left: 4px; padding-right: 4px; margin: 2px -2px; }
-.set-idx { display: flex; flex-direction: column; gap: 2px; }
+.set-row.done { background: var(--green-soft); border-radius: 10px; padding-left: 3px; padding-right: 3px; margin: 2px 0; }
+.set-idx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .set-num { font-size: 12px; font-weight: 800; color: var(--text); }
 .set-kind {
-  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; padding: 1px 4px; border-radius: 4px;
   display: inline-block; width: fit-content;
 }
 .kind-top { background: var(--accent-soft); color: var(--accent); }
@@ -294,20 +307,20 @@ input[type="number"] { -moz-appearance: textfield; }
 .kind-work { background: var(--surface-2); color: var(--text-2); }
 .kind-meet { background: var(--red-soft); color: var(--red); }
 .set-input {
-  width: 100%; height: 34px; border-radius: 9px; border: 1px solid var(--border);
+  width: 100%; min-width: 0; height: 34px; border-radius: 9px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 700;
-  text-align: center; padding: 0 4px;
+  text-align: center; padding: 0 2px; -webkit-appearance: none; appearance: none;
 }
 .set-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
 .set-check {
   width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--border);
-  background: var(--surface-2); color: var(--text-3); font-size: 16px; font-weight: 900;
+  background: var(--surface-2); color: var(--text-3); font-size: 15px; font-weight: 900;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .set-check.checked { background: var(--green); border-color: var(--green); color: #fff; }
 .set-del {
   border: none; background: transparent; color: var(--text-3);
-  font-size: 16px; cursor: pointer; padding: 0; line-height: 1;
+  font-size: 16px; cursor: pointer; padding: 0; line-height: 1; text-align: center;
 }
 .set-del:hover { color: var(--red); }
 
@@ -316,7 +329,7 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .add-set-btn {
   border: 1px dashed var(--border); background: transparent; color: var(--text-2);
-  font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 9px; cursor: pointer;
+  font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 9px; cursor: pointer;
 }
 .fill-ref-btn {
   border: none; background: var(--blue-soft); color: var(--blue);
@@ -324,8 +337,8 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 /* Volume Bar (MEV-MRV) */
-.vol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.vol-item { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px; }
+.vol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.vol-item { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px; min-width: 0; }
 .vol-name { font-size: 11px; color: var(--text-2); font-weight: 700; }
 .vol-num { font-size: 17px; font-weight: 900; margin: 2px 0; }
 .vol-range { font-size: 10px; color: var(--text-3); }
@@ -334,15 +347,15 @@ input[type="number"] { -moz-appearance: textfield; }
 
 /* Meet Attempts & Plates */
 .meet-lift-card { padding: 14px; }
-.meet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.meet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
 .attempt-box {
   background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 12px; padding: 8px; text-align: center;
+  border-radius: 12px; padding: 8px 4px; text-align: center; min-width: 0;
 }
 .attempt-lbl { font-size: 11px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
 .attempt-input {
-  width: 100%; border: none; background: transparent; color: var(--text);
-  font-size: 18px; font-weight: 900; text-align: center;
+  width: 100%; min-width: 0; border: none; background: transparent; color: var(--text);
+  font-size: 17px; font-weight: 900; text-align: center; -webkit-appearance: none;
 }
 .attempt-input:focus { outline: none; color: var(--accent); }
 .attempt-pct { font-size: 10px; color: var(--text-3); margin-top: 2px; }
@@ -367,24 +380,44 @@ input[type="number"] { -moz-appearance: textfield; }
 .p-25s { background: #1E293B; }
 .p-125 { background: #94A3B8; color: #0F172A; }
 
-/* Calc & Matrix */
-.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field label { font-size: 11px; font-weight: 700; color: var(--text-2); }
+/* Form Grid (Strict iOS Safari Anti-Overflow Fix!) */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.field {
+  display: flex; flex-direction: column; gap: 5px;
+  min-width: 0; width: 100%;
+}
+.field label {
+  font-size: 11px; font-weight: 700; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .field input, .field select {
-  height: 38px; border-radius: 10px; border: 1px solid var(--border);
+  display: block;
+  width: 100%; min-width: 0; max-width: 100%;
+  height: 40px; border-radius: 10px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text); font-size: 14px; font-weight: 700;
   padding: 0 10px;
+  -webkit-appearance: none; appearance: none;
 }
-.result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-.res-box { background: var(--surface-2); border-radius: 12px; padding: 10px; }
+.field input[type="date"] {
+  font-size: 13px; padding: 0 8px;
+}
+.result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; width: 100%; }
+.res-box { background: var(--surface-2); border-radius: 12px; padding: 10px; min-width: 0; }
 .res-lbl { font-size: 11px; color: var(--text-2); }
 .res-val { font-size: 18px; font-weight: 900; color: var(--accent); margin-top: 2px; }
 
-.matrix-wrap { overflow-x: auto; margin-top: 8px; }
-.matrix-tbl { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
+.matrix-wrap {
+  width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin-top: 8px; border-radius: 10px; border: 1px solid var(--border);
+}
+.matrix-tbl { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 11px; text-align: center; }
 .matrix-tbl th, .matrix-tbl td { padding: 6px 4px; border: 1px solid var(--border); }
-.matrix-tbl th { background: var(--surface-2); color: var(--text-2); font-weight: 800; position: sticky; top: 0; }
+.matrix-tbl th { background: var(--surface-2); color: var(--text-2); font-weight: 800; }
 .matrix-tbl td.hl { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
 
 /* Settings & Manual */
@@ -400,7 +433,7 @@ input[type="number"] { -moz-appearance: textfield; }
   width: 100%; border: 1px solid var(--red); background: var(--red-soft); color: var(--red);
   font-size: 13px; font-weight: 700; padding: 11px; border-radius: 13px; cursor: pointer;
 }
-.btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 details.manual-item { border-bottom: 1px solid var(--border); padding: 10px 0; }
 details.manual-item:last-child { border-bottom: none; }
 details.manual-item summary {
@@ -411,7 +444,7 @@ details.manual-item summary::after { content: "＋"; color: var(--text-3); font-
 details.manual-item[open] summary::after { content: "－"; color: var(--accent); }
 details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55; margin: 8px 0 0; }
 
-/* Modals (Timer & Swap Exercise) */
+/* Modals */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 80;
   background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
@@ -421,21 +454,20 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 .modal-sheet {
   width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
   background: var(--surface); border-radius: 24px 24px 0 0;
-  padding: 18px 18px calc(22px + var(--safe-bottom));
+  padding: 18px 16px calc(22px + var(--safe-bottom));
   border-top: 1px solid var(--border);
 }
 .timer-display {
   font-size: 54px; font-weight: 900; text-align: center;
   font-variant-numeric: tabular-nums; margin: 12px 0; letter-spacing: 1px;
 }
-.preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.preset-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .preset-btn {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
   font-size: 13px; font-weight: 700; padding: 10px 4px; border-radius: 12px; cursor: pointer;
 }
-.preset-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .switch-row {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
   padding: 10px 12px; background: var(--surface-2); border-radius: 12px; margin-top: 12px;
   font-size: 12px; font-weight: 700;
 }
@@ -450,12 +482,12 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 .swap-option.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .swap-custom-row { display: flex; gap: 8px; margin-top: 10px; }
 .swap-custom-row input {
-  flex: 1; height: 40px; border-radius: 11px; border: 1px solid var(--border);
+  flex: 1; min-width: 0; height: 40px; border-radius: 11px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text); padding: 0 12px; font-size: 13px; font-weight: 600;
 }
 .swap-custom-row button {
   border: none; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
-  padding: 0 16px; border-radius: 11px; cursor: pointer;
+  padding: 0 16px; border-radius: 11px; cursor: pointer; flex-shrink: 0;
 }
 
 .toast {
@@ -463,10 +495,11 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
   transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
   background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 13px; font-weight: 700;
   padding: 10px 16px; border-radius: 999px; transition: all 0.25s; white-space: nowrap;
+  max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.section-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+.section-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .muted { color: var(--text-2); font-size: 12px; }
 </style>
 </head>
@@ -474,7 +507,7 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 
 <header class="app-header">
   <div class="header-left">
-    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 v2 · 12/26开练</div>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 v3 · 12/26开练</div>
     <h1 id="headerTitle">今日备赛 · 2027.1.16</h1>
   </div>
   <div class="header-actions">
@@ -528,7 +561,7 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
     </div>
     <div class="switch-row">
       <span>勾选单组完成时自动开启计时（主项3分/其他90秒）</span>
-      <input type="checkbox" id="autoTimerCheck" onchange="toggleAutoTimer(this.checked)" style="width:20px;height:20px;accent-color:var(--accent);">
+      <input type="checkbox" id="autoTimerCheck" onchange="toggleAutoTimer(this.checked)" style="width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;">
     </div>
   </div>
 </div>
@@ -565,7 +598,7 @@ function r25(val) {
   return Math.round(val / 2.5) * 2.5;
 }
 
-// ==================== 2. EXERCISE SWAP LIBRARY (按护肩 & 同级替换分类) ====================
+// ==================== 2. EXERCISE SWAP LIBRARY ====================
 const SWAP_LIBRARY = {
   sq_sec: [
     { name: 'SSB安全杆深蹲 (护肩首选)', tier: 'B' },
@@ -634,16 +667,16 @@ const SWAP_LIBRARY = {
   ]
 };
 
-// ==================== 3. STATE & STORAGE (BACKWARD COMPATIBLE) ====================
+// ==================== 3. STATE & STORAGE (AUTO-MIGRATE v2 12/26 LOGS) ====================
 const STORAGE_KEY = 'pl_offline_v3_state';
 const DEFAULT_STATE = {
   theme: 'light',
   activeTab: 'peak',
   peakWeek: 0,
-  peakDay: 2,     // Default W1 starts on Sat 12/26 (D3)!
+  peakDay: 0,     // W1 D1 = 12/26 Sat (full 3-day rolling week: Sat -> Tue -> Thu)
   planPhase: 'PK',
   planWeek: 0,
-  planDay: 2,
+  planDay: 0,
   autoTimer: true,
   compDate: '2027-01-16',
   bw: 108,
@@ -662,7 +695,8 @@ const DEFAULT_STATE = {
   },
   logs: {},
   collapsed: {},
-  swaps: {}       // key: `${phase}_W${w}_D${d}_${exId}` OR `SLOT_${exId}` -> { name, tier }
+  swaps: {},
+  v3Migrated: false
 };
 
 function loadState() {
@@ -670,7 +704,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
     const parsed = JSON.parse(raw);
-    return {
+    const st = {
       ...DEFAULT_STATE,
       ...parsed,
       e1rm: { ...DEFAULT_STATE.e1rm, ...(parsed.e1rm || {}) },
@@ -679,6 +713,22 @@ function loadState() {
       collapsed: parsed.collapsed || {},
       swaps: parsed.swaps || {}
     };
+    // Migrate v2 12/26 Sat logs (PK_W0_D2_pk_d3_*) to v3 W1 D1 (PK_W0_D0_pk_sat_*) seamlessly
+    if (!st.v3Migrated) {
+      const mapIds = [
+        ['PK_W0_D2_pk_d3_sq',  'PK_W0_D0_pk_sat_sq'],
+        ['PK_W0_D2_pk_d3_bp',  'PK_W0_D0_pk_sat_bp'],
+        ['PK_W0_D2_pk_d3_dl',  'PK_W0_D0_pk_sat_dl'],
+        ['PK_W0_D2_pk_d3_acc', 'PK_W0_D0_pk_sat_acc']
+      ];
+      mapIds.forEach(([oldK, newK]) => {
+        if (st.logs[oldK] && !st.logs[newK]) st.logs[newK] = st.logs[oldK];
+      });
+      if (st.peakWeek > 2) st.peakWeek = 2;
+      st.peakDay = 0;
+      st.v3Migrated = true;
+    }
+    return st;
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
@@ -688,33 +738,39 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// ==================== 4. UPDATED 12/26 → 01/16 PEAKING CALENDAR & 13-WEEK PLAN ====================
-// User finishes Strength Deload on Thu 2026-12-24 -> Starts Peaking on Sat 2026-12-26!
-// Exactly 21 days (3 weeks) to Meet Day Sat 2027-01-16.
+// ==================== 4. CLEAN 3-WEEK ROLLING PEAKING CALENDAR (12/26 -> 01/16, NO 1-DAY WEEK!) ====================
+// Exact 21 days = 3 complete rolling weeks (Sat -> Tue -> Thu) + Meet Day Sat 01/16:
+// W1 (12/26 - 12/31): D1 12/26 Sat (蹲主) | D2 12/29 Tue (推主) | D3 12/31 Thu (拉主大波峰)
+// W2 (01/02 - 01/07): D1 01/02 Sat (蹲波谷) | D2 01/05 Tue (推定开把) | D3 01/07 Thu (拉6x1维持)
+// W3 (01/09 - 01/16): D1 01/09 Sat (蹲定开把) | D2 01/12 Tue (Taper1) | D3 01/14 Thu (Taper2) | D4 01/16 Sat (比赛日)
 const PEAK_CALENDAR = [
   {
-    label: 'W1 启动 (12/26)',
-    daysAvailable: [2], // Only Sat 12/26 after Thu 12/24 deload
-    dates: ['—', '—', '12/26 周六 (距赛21天)'],
-    tag: '增力减载后首练 · 蹲主2次@8.5-9启动'
+    label: 'W1 冲刺Ⅰ (12/26-31)',
+    days: [
+      { label: 'D1 12/26 周六 蹲主', date: '12/26 周六 (距赛21天)' },
+      { label: 'D2 12/29 周二 推主', date: '12/29 周二 (距赛18天)' },
+      { label: 'D3 12/31 周四 拉主', date: '12/31 周四 (距赛16天)' }
+    ],
+    tag: '蹲推2次@9 + 硬拉最终大波峰1x1@9'
   },
   {
-    label: 'W2 波峰Ⅰ (12/29-1/2)',
-    daysAvailable: [0, 1, 2],
-    dates: ['12/29 周二 (距赛18天)', '12/31 周四 (距赛16天)', '01/02 周六 (距赛14天)'],
-    tag: '推2次@9 / 硬拉最终大波峰1x1@9 / 蹲85%波谷'
+    label: 'W2 冲刺Ⅱ (1/2-1/7)',
+    days: [
+      { label: 'D1 01/02 周六 蹲谷', date: '01/02 周六 (距赛14天)' },
+      { label: 'D2 01/05 周二 推定开把', date: '01/05 周二 (距赛11天)' },
+      { label: 'D3 01/07 周四 拉维持', date: '01/07 周四 (距赛9天)' }
+    ],
+    tag: '深蹲85%波谷 / 卧推1x1@9定开把 / 硬拉6x1'
   },
   {
-    label: 'W3 定开把 (1/5-1/9)',
-    daysAvailable: [0, 1, 2],
-    dates: ['01/05 周二 (距赛11天)', '01/07 周四 (距赛9天)', '01/09 周六 (距赛7天)'],
-    tag: '推/蹲最终1x1@9定开把 / 硬拉6x1维持'
-  },
-  {
-    label: 'W4 整理&比赛 (1/12-16)',
-    daysAvailable: [0, 1, 2],
-    dates: ['01/12 周二 (Taper1·距赛4天)', '01/14 周四 (Taper2·距赛2天)', '01/16 周六 (比赛日🔥)'],
-    tag: '赛前整理期 Taper & 正式比赛日'
+    label: 'W3 整理&比赛 (1/9-16)',
+    days: [
+      { label: 'D1 01/09 周六 蹲定开把', date: '01/09 周六 (距赛7天)' },
+      { label: 'D2 01/12 周二 整理T1', date: '01/12 周二 (Taper1·距赛4天)' },
+      { label: 'D3 01/14 周四 整理T2', date: '01/14 周四 (Taper2·距赛2天)' },
+      { label: 'D4 01/16 周六 比赛日🔥', date: '01/16 周六 (正式比赛日)' }
+    ],
+    tag: '深蹲1x1@9定开把 → 赛前整理Taper → 比赛日'
   }
 ];
 
@@ -986,111 +1042,117 @@ function buildPlan(e) {
     ]
   };
 
-  // --- PHASE 3: UPDATED PK (12/26 Sat Start -> 01/16 Sat Meet Day = Exact 21 Days) ---
-  const PK_SQ_W1 = r25(e.sq * f(8.5, 2)); // 12/26 启动日 1x2 @8.5-9
-  const PK_BP_W2 = r25(e.bp * f(9, 2));   // 12/29 推波峰Ⅰ 1x2 @9
-  const PK_DL_W2 = r25(e.dl * f(9, 1));   // 12/31 硬拉最终波峰 1x1 @9 (距赛16天)
-  const PK_BP_W3 = r25(e.bp * f(9, 1));   // 01/05 推最终定开把 1x1 @9 (距赛11天)
-  const PK_SQ_W3 = r25(e.sq * f(9, 1));   // 01/09 蹲最终定开把 1x1 @9 (距赛7天)
+  // --- PHASE 3: CLEAN 3-WEEK ROLLING PK (Sat -> Tue -> Thu, 3 full days/week + Meet Day!) ---
+  const PK_SQ_W1 = r25(e.sq * f(8.5, 2)); // 12/26 Sat: 1x2@8.5-9
+  const PK_BP_W1 = r25(e.bp * f(9, 2));   // 12/29 Tue: 1x2@9
+  const PK_DL_W1 = r25(e.dl * f(9, 1));   // 12/31 Thu: 1x1@9 (Final heavy pull, 16 days out)
+  const PK_BP_W2 = r25(e.bp * f(9, 1));   // 01/05 Tue: 1x1@9 (Opener lock, 11 days out)
+  const PK_SQ_W3 = r25(e.sq * f(9, 1));   // 01/09 Sat: 1x1@9 (Opener lock, 7 days out)
 
   const PK = {
     name: '冲刺期 PK (12/26–1/16)',
     dropPct: 0.15,
-    weeks: ['W1 启动(12/26)', 'W2 波峰Ⅰ(12/29-1/2)', 'W3 定开把(1/5-1/9)', 'W4 整理&比赛(1/16)'],
-    days: ['D1 周二 推主', 'D2 周四 拉主', 'D3 周六 蹲主/比赛'],
+    weeks: PEAK_CALENDAR.map(c => c.label),
+    days: ['D1 周六 蹲主', 'D2 周二 推主', 'D3 周四 拉主', 'D4 比赛日'],
     exercises: [
-      // D1 (Tue: 12/29, 01/05, 01/12) — W1 has no Tue because deload ends Thu 12/24
-      { id:'pk_d1_bp', day:0, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
-        note:'W2(12/29)双次@9模拟口令；W3(01/05)单次@9锁定比赛开把；W4(01/12)整理期4x2 70%神经校准。',
+      // === D1 (Saturdays: W1=12/26, W2=01/02, W3=01/09) ===
+      { id:'pk_sat_sq', day:0, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
+        note:'蹲前2组轻面拉护肩；12/26冲刺启动1x2@8.5-9；01/02波谷4x3@85%；01/09距赛7天1x1@9定开把！',
         w: [
-          null,
-          { top:{n:1,r:2,rpe:9,wt:PK_BP_W2}, back:{n:3,r:2,wt:r25(PK_BP_W2*0.85)}, scheme:'1x2@9 + 后备3x2(-15%)' },
-          { top:{n:1,r:1,rpe:9,wt:PK_BP_W3}, back:{n:2,r:1,wt:r25(PK_BP_W3*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' },
+          { top:{n:1,r:2,rpe:8.5,wt:PK_SQ_W1}, back:{n:3,r:2,wt:r25(PK_SQ_W1*0.85)}, scheme:'启动 1x2@8.5-9 + 后备3x2(-15%)' },
+          { work:{n:4,r:3,rpe:7,wt:r25(e.sq*0.85)}, scheme:'波谷等重 4x3 85% e1RM' },
+          { top:{n:1,r:1,rpe:9,wt:PK_SQ_W3}, back:{n:2,r:1,wt:r25(PK_SQ_W3*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' }
+        ]
+      },
+      { id:'pk_sat_bp', day:0, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (速度组)',
+        note:'高速起杠、明确胸口停顿；为周二主推保持神经路径。',
+        w: [
+          { work:{n:4,r:2,rpe:6,wt:r25(e.bp*0.725)}, scheme:'4x2 72.5% e1RM (启动速度)' },
+          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
+          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' }
+        ]
+      },
+      { id:'pk_sat_dl', day:0, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (校准组)',
+        note:'12/26与01/02极轻单次技术校准；01/09赛前7天取消硬拉彻底攒恢复。',
+        w: [
+          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.65)}, scheme:'3x1 65% e1RM (技术预热)' },
+          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.6)}, scheme:'3x1 60% e1RM (排酸校准)' },
+          null
+        ]
+      },
+      { id:'pk_sat_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 轻度面拉',
+        note:'释放低杠后肩部张力；点右上「换动作」可自由替换。',
+        w: [
+          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8 (护肩)' },
+          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
+          { work:{n:2,r:12,rpe:5.5,wt:0}, scheme:'2x12 @5-6 (降量护肩)' }
+        ]
+      },
+
+      // === D2 (Tuesdays: W1=12/29, W2=01/05, W3=01/12 Taper1) ===
+      { id:'pk_tue_bp', day:1, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
+        note:'12/29双次@9模拟口令；01/05单次@9锁定比赛开把；01/12整理期4x2 70%神经校准。',
+        w: [
+          { top:{n:1,r:2,rpe:9,wt:PK_BP_W1}, back:{n:3,r:2,wt:r25(PK_BP_W1*0.85)}, scheme:'1x2@9 + 后备3x2(-15%)' },
+          { top:{n:1,r:1,rpe:9,wt:PK_BP_W2}, back:{n:2,r:1,wt:r25(PK_BP_W2*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' },
           { work:{n:4,r:2,rpe:5.5,wt:r25(e.bp*0.7)}, scheme:'Taper整理 4x2 70% e1RM' }
         ]
       },
-      { id:'pk_d1_sq', day:0, cat:'次要', tier:'A', lift:'sq', swapGroup:'sq_sec', name:'比赛深蹲 / SSB (技术组)',
-        note:'按PK MRV=8校准为3组；肩紧可点右上「换动作」切SSB；W4(01/12)用4x2 70%保持神经兴奋。',
+      { id:'pk_tue_sq', day:1, cat:'次要', tier:'A', lift:'sq', swapGroup:'sq_sec', name:'比赛深蹲 / SSB (技术组)',
+        note:'按PK MRV=8校准；肩紧点「换动作」切SSB；01/12整理期4x2 70%保持神经兴奋。',
         w: [
-          null,
           { work:{n:3,r:2,rpe:6.5,wt:r25(e.sq*0.8)}, scheme:'3x2 80% e1RM' },
           { work:{n:3,r:1,rpe:7,wt:r25(e.sq*0.85)}, scheme:'3x1 85% e1RM' },
           { work:{n:4,r:2,rpe:5.5,wt:r25(e.sq*0.7)}, scheme:'Taper整理 4x2 70% e1RM' }
         ]
       },
-      { id:'pk_d1_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_back_tri', name:'高位下拉 + 三头下压',
-        note:'冲刺期严控辅助疲劳；点击「换动作」可按器材自由替换；W4整理期彻底取消辅助。',
+      { id:'pk_tue_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_back_tri', name:'高位下拉 + 三头下压',
+        note:'冲刺期严控辅助疲劳；01/12整理期彻底取消辅助。',
         w: [
-          null,
           { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
           { work:{n:2,r:10,rpe:6.5,wt:0}, scheme:'2x10 @6-7 (降量)' },
           null
         ]
       },
-      // D2 (Thu: 12/31, 01/07, 01/14)
-      { id:'pk_d2_dl', day:1, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉',
-        note:'W2(12/31)距赛16天最终大拉波峰@9；W3(01/07)6x1 75%低疲劳维持；W4(01/14)2x1 55%极轻激活。',
+
+      // === D3 (Thursdays: W1=12/31, W2=01/07, W3=01/14 Taper2) ===
+      { id:'pk_thu_dl', day:2, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉',
+        note:'12/31距赛16天最终大拉波峰@9；01/07用6x1 75%维持启动通路；01/14整理期2x1 55%极轻激活。',
         w: [
-          null,
-          { top:{n:1,r:1,rpe:9,wt:PK_DL_W2}, back:{n:2,r:1,wt:r25(PK_DL_W2*0.85)}, scheme:'1x1@9(最终大拉) + 后备2x1(-15%)' },
+          { top:{n:1,r:1,rpe:9,wt:PK_DL_W1}, back:{n:2,r:1,wt:r25(PK_DL_W1*0.85)}, scheme:'1x1@9(最终大拉) + 后备2x1(-15%)' },
           { work:{n:6,r:1,rpe:6,wt:r25(e.dl*0.75)}, scheme:'波谷单次 6x1 75% e1RM' },
           { work:{n:2,r:1,rpe:5,wt:r25(e.dl*0.55)}, scheme:'Taper整理 2x1 55% e1RM' }
         ]
       },
-      { id:'pk_d2_bp', day:1, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (技术组)',
-        note:'精准模拟比赛停顿口令；W4(01/14)做完3x1 65%后立即回家早睡充碳。',
+      { id:'pk_thu_bp', day:2, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (技术组)',
+        note:'精准模拟比赛停顿口令；01/14做完3x1 65%立即回家早睡充碳。',
         w: [
-          null,
           { work:{n:3,r:2,rpe:6.5,wt:r25(e.bp*0.8)}, scheme:'3x2 80% e1RM' },
           { work:{n:3,r:1,rpe:7,wt:r25(e.bp*0.85)}, scheme:'3x1 85% e1RM' },
           { work:{n:3,r:1,rpe:5,wt:r25(e.bp*0.65)}, scheme:'Taper整理 3x1 65% e1RM' }
         ]
       },
-      { id:'pk_d2_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'面拉 + 腿屈伸 + 核心',
-        note:'护肩维持；点击「换动作」可替换同级护肩/核心项；W4整理期彻底取消辅助。',
+      { id:'pk_thu_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'面拉 + 腿屈伸 + 核心',
+        note:'护肩维持；01/14整理期彻底取消辅助，专注休息与充碳。',
         w: [
-          null,
           { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
           { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @6 (极低疲劳)' },
           null
         ]
       },
-      // D3 (Sat: 12/26 Start, 01/02, 01/09, 01/16 Meet Day)
-      { id:'pk_d3_sq', day:2, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
-        note:'蹲前2组轻面拉护肩；12/26冲刺启动1x2@8.5-9；01/02波谷4x3@85%；01/09距赛7天1x1@9定开把；01/16比赛日！',
-        w: [
-          { top:{n:1,r:2,rpe:8.5,wt:PK_SQ_W1}, back:{n:3,r:2,wt:r25(PK_SQ_W1*0.85)}, scheme:'启动 1x2@8.5-9 + 后备3x2(-15%)' },
-          { work:{n:4,r:3,rpe:7,wt:r25(e.sq*0.85)}, scheme:'波谷等重 4x3 85% e1RM' },
-          { top:{n:1,r:1,rpe:9,wt:PK_SQ_W3}, back:{n:2,r:1,wt:r25(PK_SQ_W3*0.85)}, scheme:'1x1@9(定开把) + 后备2x1(-15%)' },
-          { meet:[r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
-        ]
+
+      // === D4 (Meet Day: W3 only, 01/16 Sat) ===
+      { id:'pk_meet_sq', day:3, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲 (三把试举)',
+        note:'开把稳拿白灯(91-92%)，二把冲97%，三把冲个人最佳！',
+        w: [ null, null, { meet:[r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' } ]
       },
-      { id:'pk_d3_bp', day:2, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛卧推 (速度组 / 比赛)',
-        note:'12/26做4x2 72.5%找回停顿手感；W2-W3做3x2 70%高速起杠；01/16比赛日卧推三把试举。',
-        w: [
-          { work:{n:4,r:2,rpe:6,wt:r25(e.bp*0.725)}, scheme:'4x2 72.5% e1RM (启动速度)' },
-          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
-          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.7)}, scheme:'3x2 70% e1RM (速度)' },
-          { meet:[r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
-        ]
+      { id:'pk_meet_bp', day:3, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推 (三把试举)',
+        note:'听清裁判 Start / Press / Rack 口令，臀肩紧贴凳面。',
+        w: [ null, null, { meet:[r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' } ]
       },
-      { id:'pk_d3_dl', day:2, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (速度组 / 比赛)',
-        note:'12/26与01/02极轻单次技术校准（为12/31大拉预热/排酸）；W3取消；01/16比赛日硬拉三把试举。',
-        w: [
-          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.65)}, scheme:'3x1 65% e1RM (技术预热)' },
-          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.6)}, scheme:'3x1 60% e1RM (排酸校准)' },
-          null,
-          { meet:[r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' }
-        ]
-      },
-      { id:'pk_d3_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 轻度面拉',
-        note:'释放低杠后肩部张力；点击「换动作」可替换为胸托划船/弹力带外旋等；W4比赛日取消辅助。',
-        w: [
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8 (护肩)' },
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8' },
-          { work:{n:2,r:12,rpe:5.5,wt:0}, scheme:'2x12 @5-6 (护肩)' },
-          null
-        ]
+      { id:'pk_meet_dl', day:3, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉 (三把试举)',
+        note:'拉紧杠铃空隙再启动，锁定等 Down 口令后再控下。',
+        w: [ null, null, { meet:[r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)], scheme:'比赛三把：开把92% / 97% / 100%+' } ]
       }
     ]
   };
@@ -1123,6 +1185,42 @@ function defaultRowsForSpec(spec) {
     }
   }
   return rows;
+}
+
+// ==================== AUTO-SYNC ALL UNCHECKED LOGS & MEET ATTEMPTS WHEN e1RM CHANGES ====================
+function syncAllUncheckedFromE1RM() {
+  const plans = buildPlan(state.e1rm);
+  let updatedSets = 0;
+
+  ['HY', 'ST', 'PK'].forEach(phase => {
+    const pObj = plans[phase];
+    pObj.exercises.forEach(ex => {
+      ex.w.forEach((spec, wIdx) => {
+        if (!spec) return;
+        const key = `${phase}_W${wIdx}_D${ex.day}_${ex.id}`;
+        const existing = state.logs[key];
+        if (!existing) return; // uninitialized will automatically use new e1rm when opened
+        const fresh = defaultRowsForSpec(spec);
+        existing.forEach((row, i) => {
+          // Only update rows that are NOT yet checked/done, and where the exercise has a calculated weight
+          if (!row.done && fresh[i] && fresh[i].w) {
+            row.w = fresh[i].w;
+            updatedSets++;
+          }
+        });
+      });
+    });
+  });
+
+  // Also sync Meet Attempts automatically
+  const e = state.e1rm;
+  state.meetAttempts = {
+    sq: [r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)],
+    bp: [r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)],
+    dl: [r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)]
+  };
+  saveState();
+  return updatedSets;
 }
 
 function getLogKey(phase, w, d, exId) {
@@ -1171,7 +1269,7 @@ function openSwapModal(phase, w, d, exId, defaultName, defaultTier, swapGroup) {
     </div>
     <div class="switch-row">
       <span>仅替换本次训练（不勾选则同步替换该动作槽位）</span>
-      <input type="checkbox" id="swapSingleOnly" checked style="width:20px;height:20px;accent-color:var(--accent);">
+      <input type="checkbox" id="swapSingleOnly" checked style="width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;">
     </div>
     <div style="margin-top:10px;">
       <button class="btn-sec" onclick="resetSwapDefault()">恢复原计划默认动作</button>
@@ -1221,7 +1319,7 @@ function resetSwapDefault() {
   showToast('已恢复原计划默认动作');
 }
 
-// ==================== 6. HELPERS (COUNTDOWN, DOTS, IPF GL, PLATES) ====================
+// ==================== 6. HELPERS ====================
 function getDaysToComp() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1369,7 +1467,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
 }
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
@@ -1587,17 +1685,17 @@ function renderExercisesBlock(phase, w, d, plans) {
 // ==================== 10. TAB VIEWS ====================
 function selectPeakWeek(idx) {
   state.peakWeek = idx;
-  const avail = PEAK_CALENDAR[idx].daysAvailable;
-  if (!avail.includes(state.peakDay)) state.peakDay = avail[0];
+  if (state.peakDay >= PEAK_CALENDAR[idx].days.length) state.peakDay = 0;
   saveState();
   render();
 }
 
 function renderPeakTab(plans) {
   const daysLeft = getDaysToComp();
+  if (state.peakWeek >= PEAK_CALENDAR.length) state.peakWeek = 0;
   const w = state.peakWeek;
   const cal = PEAK_CALENDAR[w];
-  if (!cal.daysAvailable.includes(state.peakDay)) state.peakDay = cal.daysAvailable[0];
+  if (state.peakDay >= cal.days.length) state.peakDay = 0;
   const d = state.peakDay;
   const tot = state.e1rm.sq + state.e1rm.bp + state.e1rm.dl;
 
@@ -1605,7 +1703,7 @@ function renderPeakTab(plans) {
     <div class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="hero-badge">12/26开练 · 精准3周冲刺</span>
+          <span class="hero-badge">12/26开练 · 3周滚动冲刺</span>
           <h2 class="hero-title">赛前冲刺与整理期</h2>
           <p class="hero-sub">${cal.tag}</p>
         </div>
@@ -1625,33 +1723,24 @@ function renderPeakTab(plans) {
       ${PEAK_CALENDAR.map((c, idx) => `<button class="chip ${w===idx?'active':''}" onclick="selectPeakWeek(${idx})">${c.label}</button>`).join('')}
     </div>
 
-    <div class="day-row ${cal.daysAvailable.length===1?'single-day':''}">
-      ${cal.daysAvailable.map(dayIdx => `
-        <button class="day-btn ${d===dayIdx?'active':''}" onclick="state.peakDay=${dayIdx};saveState();render()">${plans.PK.days[dayIdx]}</button>
+    <div class="day-row ${cal.days.length===4?'four-days':''}">
+      ${cal.days.map((dayObj, idx) => `
+        <button class="day-btn ${d===idx?'active':''}" onclick="state.peakDay=${idx};saveState();render()">${dayObj.label}</button>
       `).join('')}
     </div>
 
     <div class="meta-strip">
-      <span>📅 计划日期：<b>${cal.dates[d]}</b></span>
+      <span>📅 计划日期：<b>${cal.days[d].date}</b></span>
       <span>总成绩预估 ${tot} kg</span>
     </div>
   `;
 
-  if (w === 0) {
-    html += `
-      <div class="card" style="background:var(--blue-soft);border-color:rgba(0,122,255,0.3);">
-        <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:4px;">🚀 12/26 冲刺启动日说明</div>
-        <div style="font-size:12px;color:var(--text);line-height:1.5;">
-          周四(12/24)刚完成增力期最后一次减载，周六(12/26)距赛正好 21 天。本日以低杠深蹲 1x2@8.5-9 启动神经兴奋，配轻卧推与轻硬拉，为下周 12/31 最终硬拉大波峰蓄力。
-        </div>
-      </div>
-    `;
-  } else if (w === 3) {
+  if (w === 2 && (d === 1 || d === 2)) {
     html += `
       <div class="card" style="background:var(--accent-soft);border-color:rgba(255,149,0,0.35);">
-        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px;">⚡ W4 赛前整理期（Taper）执行铁律</div>
+        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px;">⚡ 赛前整理期（Taper）执行铁律</div>
         <div style="font-size:12px;color:var(--text);line-height:1.5;">
-          01/12(周二)与01/14(周四)彻底取消所有辅助动作，只保留轻重量高速神经激活；碳水维持 ~500g/天、睡眠≥7小时、禁临时加测大重量，周六(01/16)满血上台！
+          01/12(周二)与01/14(周四)彻底取消所有辅助动作，只做轻重量高速神经激活；碳水吃够、睡眠≥7小时、禁临时加测大重量，周六(01/16)满血上台！
         </div>
       </div>
     `;
@@ -1664,13 +1753,13 @@ function renderPeakTab(plans) {
 function selectPlanPhase(k) {
   state.planPhase = k;
   state.planWeek = 0;
-  state.planDay = (k === 'PK') ? 2 : 0;
+  state.planDay = 0;
   saveState();
   render();
 }
 function selectPlanWeek(idx) {
   state.planWeek = idx;
-  if (state.planPhase === 'PK' && idx === 0) state.planDay = 2;
+  if (state.planPhase === 'PK' && state.planDay >= PEAK_CALENDAR[idx].days.length) state.planDay = 0;
   saveState();
   render();
 }
@@ -1680,31 +1769,35 @@ function renderPlanTab(plans) {
   const pObj = plans[ph];
   if (state.planWeek >= pObj.weeks.length) state.planWeek = 0;
   const w = state.planWeek;
-  const availDays = (ph === 'PK') ? PEAK_CALENDAR[w].daysAvailable : [0, 1, 2];
-  if (!availDays.includes(state.planDay)) state.planDay = availDays[0];
+
+  const dayLabels = (ph === 'PK')
+    ? PEAK_CALENDAR[w].days.map(x => x.label)
+    : pObj.days;
+
+  if (state.planDay >= dayLabels.length) state.planDay = 0;
   const d = state.planDay;
 
+  // Weekly effective sets (exclude Meet Day D4 from training volume)
   const vol = { sq: 0, bp: 0, dl: 0 };
   pObj.exercises.forEach(ex => {
     const spec = ex.w[w];
-    if (!spec || ex.lift === 'acc') return;
+    if (!spec || ex.lift === 'acc' || spec.meet) return;
     let cnt = 0;
     if (spec.top) cnt += spec.top.n;
     if (spec.back) cnt += spec.back.n;
     if (spec.work) cnt += spec.work.n;
-    if (spec.meet) cnt += spec.meet.length;
     vol[ex.lift] += cnt;
   });
   const mm = MEV_MRV[ph];
-  const isSpecial = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && (w === 0 || w === 3));
+  const isDeload = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && w === 2);
 
   const volCard = (name, val, range) => {
-    const ok = isSpecial || (val >= range[0] && val <= range[1]);
+    const ok = isDeload || (val >= range[0] && val <= range[1]);
     return `
       <div class="vol-item">
         <div class="vol-name">${name}有效组</div>
         <div class="vol-num ${ok ? 'vol-ok' : 'vol-warn'}">${val} 组</div>
-        <div class="vol-range">${isSpecial ? (ph==='PK'&&w===0?'单日启动周':'减载/整理周') : `MEV ${range[0]} – MRV ${range[1]}`}</div>
+        <div class="vol-range">${isDeload ? '减载/整理周' : `MEV ${range[0]} – MRV ${range[1]}`}</div>
       </div>
     `;
   };
@@ -1721,8 +1814,8 @@ function renderPlanTab(plans) {
       ${volCard('卧推', vol.bp, mm.bp)}
       ${volCard('硬拉', vol.dl, mm.dl)}
     </div>
-    <div class="day-row ${availDays.length===1?'single-day':''}">
-      ${availDays.map(idx => `<button class="day-btn ${d===idx?'active':''}" onclick="state.planDay=${idx};saveState();render()">${pObj.days[idx]}</button>`).join('')}
+    <div class="day-row ${dayLabels.length===4?'four-days':''}">
+      ${dayLabels.map((lbl, idx) => `<button class="day-btn ${d===idx?'active':''}" onclick="state.planDay=${idx};saveState();render()">${lbl}</button>`).join('')}
     </div>
   `;
 
@@ -1869,7 +1962,7 @@ function renderCalcTab() {
     </div>
 
     <div class="card">
-      <div class="section-title"><span>RTS RPE 强度系数矩阵 (1–10次)</span></div>
+      <div class="section-title"><span>RTS RPE 强度系数矩阵 (1–10次)</span><span class="muted">左右滑动查看</span></div>
       <div class="matrix-wrap">
         <table class="matrix-tbl">
           <thead><tr><th>RPE\\次</th>${repsList.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
@@ -1892,12 +1985,25 @@ function renderCalcTab() {
 }
 
 function updateProfileField(path, val) {
-  if (path === 'bw') state.bw = parseFloat(val) || 108;
-  else if (path === 'compDate') state.compDate = val;
-  else state.e1rm[path] = parseFloat(val) || 0;
-  saveState();
-  showToast('已更新并联动全表参考重量');
+  if (path === 'bw') {
+    state.bw = parseFloat(val) || 108;
+    saveState();
+    showToast('已更新当前体重');
+  } else if (path === 'compDate') {
+    state.compDate = val;
+    saveState();
+    showToast('已更新目标比赛日期');
+  } else {
+    state.e1rm[path] = parseFloat(val) || 0;
+    const cnt = syncAllUncheckedFromE1RM();
+    showToast(`✅ 已联动全表参考重量、三把及 ${cnt} 组未完成训练`);
+  }
   render();
+}
+function forceSyncAllNow() {
+  const cnt = syncAllUncheckedFromE1RM();
+  render();
+  showToast(`✅ 已强制同步最新 e1RM 至三把与 ${cnt} 组未完成记录`);
 }
 function exportJSON() {
   const str = JSON.stringify(state, null, 2);
@@ -1930,7 +2036,7 @@ function triggerImportJSON() {
     reader.onload = ev => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        state = { ...DEFAULT_STATE, ...parsed };
+        state = { ...DEFAULT_STATE, ...parsed, v3Migrated: true };
         saveState();
         applyTheme();
         render();
@@ -1955,7 +2061,7 @@ function renderProfileTab() {
   const e = state.e1rm;
   return `
     <div class="card">
-      <div class="section-title"><span>当前 e1RM 输入区（实时联动全表）</span></div>
+      <div class="section-title"><span>当前 e1RM 输入区（自动联动全表）</span></div>
       <div class="form-grid">
         <div class="field"><label>比赛低杠深蹲 (S级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.sq}" onchange="updateProfileField('sq',this.value)"></div>
         <div class="field"><label>SSB安全杆深蹲 (B级)</label><input type="number" step="2.5" inputmode="decimal" value="${e.ssb}" onchange="updateProfileField('ssb',this.value)"></div>
@@ -1966,6 +2072,10 @@ function renderProfileTab() {
         <div class="field"><label>当前体重 (kg)</label><input type="number" step="0.5" inputmode="decimal" value="${state.bw}" onchange="updateProfileField('bw',this.value)"></div>
         <div class="field"><label>目标比赛日期</label><input type="date" value="${state.compDate}" onchange="updateProfileField('compDate',this.value)"></div>
       </div>
+      <div style="margin-top:12px;">
+        <button class="btn-primary" onclick="forceSyncAllNow()">🔄 一键同步最新 e1RM 到全表与三把</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0;">修改任意 e1RM 后会自动更新全表所有「未打勾」组重量与比赛三把，已打勾的历史打卡记录会被安全保留。</p>
     </div>
 
     <div class="card">
