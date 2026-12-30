@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="力量举计划">
 <meta name="theme-color" content="#0B0F19" id="metaThemeColor">
-<title>力量举周期化训练 · 1RM自测冲刺版 v4</title>
+<title>力量举周期化训练 · 1/23自测冲刺版 v5</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -507,8 +507,8 @@ details.manual-item p { font-size: 12px; color: var(--text-2); line-height: 1.55
 
 <header class="app-header">
   <div class="header-left">
-    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 v4 · 1RM自测冲刺</div>
-    <h1 id="headerTitle">今日自测 · 2027.1.16</h1>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>IOS 27.3 · PWA 离线版 v5 · 元旦连练+1/23自测</div>
+    <h1 id="headerTitle">今日自测 · 2027.1.23</h1>
   </div>
   <div class="header-actions">
     <button class="pill-btn" id="timerPill" onclick="openTimerModal()">⏱ <span id="timerPillText">休息计时</span></button>
@@ -667,18 +667,18 @@ const SWAP_LIBRARY = {
   ]
 };
 
-// ==================== 3. STATE & STORAGE (AUTO-MIGRATE v3 -> v4 1RM SELF-TEST) ====================
+// ==================== 3. STATE & STORAGE (AUTO-MIGRATE v4 -> v5 12/31-01/23 SELF-TEST) ====================
 const STORAGE_KEY = 'pl_offline_v3_state';
 const DEFAULT_STATE = {
   theme: 'light',
   activeTab: 'peak',
   peakWeek: 0,
-  peakDay: 1,     // Default to W1 D2 (12/29-30 停推休整) for v4 rollout
+  peakDay: 0,     // Default to W0 D1 (12/31 周四 元旦三连练启动日)
   planPhase: 'PK',
   planWeek: 0,
   planDay: 0,
   autoTimer: true,
-  compDate: '2027-01-16',
+  compDate: '2027-01-23',
   bw: 108,
   e1rm: {
     sq: 275,
@@ -697,7 +697,8 @@ const DEFAULT_STATE = {
   collapsed: {},
   swaps: {},
   v3Migrated: true,
-  v4Migrated: true
+  v4Migrated: true,
+  v5Migrated: true
 };
 
 function loadState() {
@@ -714,7 +715,6 @@ function loadState() {
       collapsed: parsed.collapsed || {},
       swaps: parsed.swaps || {}
     };
-    // Migrate v2 12/26 Sat logs if needed
     if (!parsed.v3Migrated) {
       const mapIds = [
         ['PK_W0_D2_pk_d3_sq',  'PK_W0_D0_pk_sat_sq'],
@@ -727,26 +727,30 @@ function loadState() {
       });
       st.v3Migrated = true;
     }
-    // Migrate v3 -> v4 (new 12/29-01/16 self-test schedule, squat benchmark 275kg, clear future unchecked stale PK sets)
     if (!parsed.v4Migrated) {
       if (st.e1rm.sq <= 270) st.e1rm.sq = 275;
       if (st.e1rm.ssb <= 230) st.e1rm.ssb = 235;
       if (st.e1rm.bp === 178) st.e1rm.bp = 170;
+      st.v4Migrated = true;
+    }
+    // Migrate v4 -> v5: shift target date to 2027-01-23, adopt 12/31-01/02 compressed 3-day holiday block + 01/05-01/23 AL 3-day peaking
+    if (!parsed.v5Migrated) {
+      if (!st.compDate || st.compDate === '2027-01-16') st.compDate = '2027-01-23';
       const e = st.e1rm;
       st.meetAttempts = {
         sq: [r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)],
         bp: [r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)],
         dl: [r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)]
       };
-      // Reset any completely unchecked future PK logs so v4 set counts (3x3, 4x1, 3x2, SSB) take effect cleanly
+      // Clear any completely unchecked PK logs so v5 slots render fresh without deleting completed history
       Object.keys(st.logs).forEach(k => {
         if (k.startsWith('PK_') && Array.isArray(st.logs[k]) && st.logs[k].every(r => !r.done)) {
           delete st.logs[k];
         }
       });
       st.peakWeek = 0;
-      st.peakDay = 1; // Land on 12/29-30 停推休整日
-      st.v4Migrated = true;
+      st.peakDay = 0; // Land on 12/31 周四 元旦三连练 D1
+      st.v5Migrated = true;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e2) {}
     }
     return st;
@@ -759,39 +763,47 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-// ==================== 4. CLEAN 3-WEEK ROLLING PEAKING CALENDAR (12/26 -> 01/16, NO 1-DAY WEEK!) ====================
-// Exact 21 days = 3 complete rolling weeks (Sat -> Tue -> Thu) + Meet Day Sat 01/16:
-// W1 (12/26 - 12/31): D1 12/26 Sat (蹲主) | D2 12/29 Tue (推主) | D3 12/31 Thu (拉主大波峰)
-// W2 (01/02 - 01/07): D1 01/02 Sat (蹲波谷) | D2 01/05 Tue (推定开把) | D3 01/07 Thu (拉6x1维持)
-// W3 (01/09 - 01/16): D1 01/09 Sat (蹲定开把) | D2 01/12 Tue (Taper1) | D3 01/14 Thu (Taper2) | D4 01/16 Sat (比赛日)
+// ==================== 4. v5 PEAKING CALENDAR (12/31-01/02 元旦三连练压量 + 01/05-01/23 三练冲刺) ====================
+// W0 (12/31 - 01/02): 连练3天极限压量过渡 (12/31轻激活 -> 01/01卧推压量 -> 01/02蹲拉压量) + 01/03-01/04连休2天
+// W1 (01/05 - 01/09): 二/四/六三练冲刺Ⅰ (01/05推回暖+210kg SSB -> 01/07传统硬拉波峰 -> 01/09低杠深蹲波谷)
+// W2 (01/12 - 01/16): 二/四/六三练冲刺Ⅱ (01/12卧推定开把 -> 01/14硬拉高速维持 -> 01/16深蹲定开把)
+// W3 (01/19 - 01/23): 赛前整理Taper & 自测 (01/19 Taper1 -> 01/21 Taper2 -> 01/23 1RM极限自测日)
 const PEAK_CALENDAR = [
   {
-    label: 'W1 冲刺Ⅰ (12/26-31)',
+    label: 'W0 元旦连练 (12/31-1/2)',
     days: [
-      { label: 'D1 12/26 蹲主(已完)', date: '12/26 周六 (距测21天 · 已完成)' },
-      { label: 'D2 12/29-30 停推休整', date: '12/29 周二–12/30 周三 (距测17-18天 · 完全休息)' },
-      { label: 'D3 12/31 拉大波峰', date: '12/31 周四 (距测16天 · 硬拉最终波峰)' }
+      { label: '12/31 周四 轻激活', date: '12/31 周四 (连练D1 · 50-60%极轻技术)' },
+      { label: '01/01 周五 卧推压量', date: '01/01 周五 (连练D2 · 80%减组保强)' },
+      { label: '01/02 周六 蹲拉压量', date: '01/02 周六 (连练D3 · 蹲拉压量后连休2天)' }
     ],
-    tag: '12/29-30彻底停推排疲劳 → 12/31硬拉最终大波峰1x1@8.5-9'
+    tag: '三天连练严格低于MEV压量 → 01/03-04连休2天彻底超量恢复'
   },
   {
-    label: 'W2 冲刺Ⅱ (1/2-1/7)',
+    label: 'W1 冲刺Ⅰ (1/5-1/9)',
     days: [
-      { label: 'D1 01/02 蹲谷+推检', date: '01/02 周六 (距测14天 · 深蹲波谷/卧推回暖)' },
-      { label: 'D2 01/05 推定开把', date: '01/05 周二 (距测11天 · 卧推最终单次校准)' },
-      { label: 'D3 01/07 拉维持', date: '01/07 周四 (距测9天 · 硬拉低疲劳维持)' }
+      { label: '01/05 周二 推+SSB210', date: '01/05 周二 (距测18天 · 卧推回暖+210kg SSB)' },
+      { label: '01/07 周四 拉大波峰', date: '01/07 周四 (距测16天 · 传统硬拉最终波峰)' },
+      { label: '01/09 周六 蹲波谷', date: '01/09 周六 (距测14天 · 低杠深蹲85%波谷)' }
     ],
-    tag: '深蹲3x3@85%波谷 / 卧推1x1@8.5-9定开把 / 硬拉4-5x1'
+    tag: '01/05完成210kg SSB → 01/07传统硬拉波峰 → 01/09深蹲波谷'
   },
   {
-    label: 'W3 整理&自测 (1/9-16)',
+    label: 'W2 冲刺Ⅱ (1/12-1/16)',
     days: [
-      { label: 'D1 01/09 蹲定开把', date: '01/09 周六 (距测7天 · 深蹲最终单次校准)' },
-      { label: 'D2 01/12 整理T1', date: '01/12 周二 (Taper1 · 距测4天)' },
-      { label: 'D3 01/14 整理T2', date: '01/14 周四 (Taper2 · 距测2天)' },
-      { label: 'D4 01/16 自测日🔥', date: '01/16 周六 (1RM 极限自测日)' }
+      { label: '01/12 周二 推定开把', date: '01/12 周二 (距测11天 · 卧推最终单次校准)' },
+      { label: '01/14 周四 拉维持', date: '01/14 周四 (距测9天 · 硬拉低疲劳高速维持)' },
+      { label: '01/16 周六 蹲定开把', date: '01/16 周六 (距测7天 · 低杠深蹲最终校准)' }
     ],
-    tag: '深蹲1x1@8.5-9定开把 → 减量整理Taper → 1RM极限自测日'
+    tag: '卧推1x1@8.5-9定开把 / 硬拉4-5x1维持 / 深蹲1x1@8.5-9定开把'
+  },
+  {
+    label: 'W3 整理&自测 (1/19-23)',
+    days: [
+      { label: '01/19 周二 整理T1', date: '01/19 周二 (Taper1 · 距测4天)' },
+      { label: '01/21 周四 整理T2', date: '01/21 周四 (Taper2 · 距测2天)' },
+      { label: '01/23 周六 自测日🔥', date: '01/23 周六 (1RM 极限自测日 · 可自由微调)' }
+    ],
+    tag: '去辅助轻重高速激活Taper → 01/23满血冲击1RM个人最佳'
   }
 ];
 
@@ -1063,124 +1075,162 @@ function buildPlan(e) {
     ]
   };
 
-  // --- PHASE 3: v4 1RM SELF-TEST PEAKING (12/26 -> 01/16, with 12/29-30 Mandatory Recovery) ---
-  const PK_SQ_W1 = r25(e.sq * f(8.5, 2)); // 12/26 Sat (done): 250x2@8
-  const PK_DL_W1 = r25(e.dl * 0.955);     // 12/31 Thu: 1x1@8.5-9 (~215-220kg, 16 days out)
-  const PK_BP_W2 = r25(e.bp * 0.94);      // 01/05 Tue: 1x1@8.5-9 (~155-162.5kg, 11 days out)
-  const PK_SQ_W3 = r25(e.sq * 0.955);     // 01/09 Sat: 1x1@8.5-9 (~260-265kg, 7 days out)
+  // --- PHASE 3: v5 AL-ADAPTED 3-DAY PEAKING (12/31-01/02 Holiday 3-Day Block + 01/05-01/23 Tue/Thu/Sat -> 1RM Self-Test) ---
+  const PK_SSB_W1 = r25(e.ssb * f(8, 2)); // 01/05 Tue: 1x2@8 (~210kg SSB target!)
+  const PK_DL_W1  = r25(e.dl * 0.955);    // 01/07 Thu: 1x1@8.5-9 (~220kg, 16 days out)
+  const PK_BP_W2  = r25(e.bp * 0.94);     // 01/12 Tue: 1x1@8.5-9 (~160kg, 11 days out)
+  const PK_SQ_W2  = r25(e.sq * 0.955);    // 01/16 Sat: 1x1@8.5-9 (~262.5kg, 7 days out)
 
   const PK = {
-    name: '自测冲刺期 PK (12/26–1/16)',
+    name: '自测冲刺期 PK (12/31–1/23)',
     dropPct: 0.15,
     weeks: PEAK_CALENDAR.map(c => c.label),
-    days: ['D1 周六 蹲主', 'D2 周二 推主/休整', 'D3 周四 拉主', 'D4 自测日'],
+    days: ['D1 周二 推主/轻激活', 'D2 周四 拉主/卧推压量', 'D3 周六 蹲主/自测日'],
     exercises: [
-      // === D1 (Saturdays: W1=12/26, W2=01/02, W3=01/09) ===
-      { id:'pk_sat_sq', day:0, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
-        note:'蹲前2组轻面拉护肩；01/02由4组减至3组攒恢复；01/09距测7天稳压RPE 9以内锁定开把！',
-        w: [
-          { top:{n:1,r:2,rpe:8.5,wt:PK_SQ_W1}, back:{n:3,r:2,wt:r25(PK_SQ_W1*0.85)}, scheme:'启动 1x2@8.5-9 + 后备3x2(-15%)', note:'12/26已完成（250×2@8），已将深蹲基准上调至275kg！' },
-          { work:{n:3,r:3,rpe:7,wt:r25(e.sq*0.85)}, scheme:'波谷等重 3x3 85% (RPE 6.5–7)', note:'由4组减至3组攒恢复；蹲前做2组轻面拉护肩，严禁额外加练相扑硬拉。' },
-          { top:{n:1,r:1,rpe:9,wt:PK_SQ_W3}, back:{n:2,r:1,wt:r25(PK_SQ_W3*0.85)}, scheme:'1x1@8.5-9(定开把) + 后备1–2x1(-15%)', note:'稳压在RPE 9以内锁定自测开把，严禁冲RPE 10极限；务必架好安全杠，后备视体感做1-2组。' }
-        ]
+      // ==================== W0 ONLY: 元旦三连练压量过渡 (12/31 Thu, 01/01 Fri, 01/02 Sat) ====================
+      { id:'pk_w0_d0_bp', day:0, cat:'主要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛暂停卧推 (极轻技术激活)',
+        note:'元旦三连练 D1：严格控在 55–60%（RPE ≤ 6），只找胸口停顿与流畅轨迹，严禁临时加重！',
+        w: [ { work:{n:3,r:3,rpe:5.5,wt:r25(e.bp*0.60)}, scheme:'3x3 60% e1RM (RPE ≤ 6)' }, null, null, null ]
       },
-      { id:'pk_sat_bp', day:0, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛暂停卧推 (技术/速度)',
-        note:'高速起杠、明确胸口轻停0.5–1秒。',
-        w: [
-          { work:{n:4,r:2,rpe:6,wt:r25(e.bp*0.725)}, scheme:'4x2 72.5% e1RM (启动速度)' },
-          { work:{n:3,r:2,rpe:6.5,wt:r25(e.bp*0.80)}, name:'比赛暂停卧推 (回暖检验)', scheme:'3x2 77.5–80% e1RM (回暖检验)', note:'检验停推休整后卧推是否回血（132.5–135kg×2应明显轻快干脆）。' },
-          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.70)}, name:'比赛暂停卧推 (速度组)', scheme:'3x2 70% e1RM (速度)', note:'高速起杠、保持神经通路，不留疲劳。' }
-        ]
+      { id:'pk_w0_d0_dl', day:0, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (传统极轻校准)',
+        note:'仅用传统熟悉站姿，55% 极轻唤醒背部张力，绝不消耗下背恢复。',
+        w: [ { work:{n:2,r:3,rpe:5,wt:r25(e.dl*0.55)}, scheme:'2x3 55% e1RM (极轻唤醒)' }, null, null, null ]
       },
-      { id:'pk_sat_dl', day:0, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (校准组)',
-        note:'仅用传统熟悉站姿极轻单次技术校准；01/09距测7天取消硬拉彻底攒恢复。',
-        w: [
-          { work:{n:3,r:1,rpe:5.5,wt:r25(e.dl*0.65)}, scheme:'3x1 65% e1RM (技术预热)' },
-          { work:{n:2,r:1,rpe:5.5,wt:r25(e.dl*0.60)}, scheme:'2x1 60% e1RM (排酸校准)', note:'仅2组极轻传统单次，速度拉满；严禁临时加练相扑。' },
-          null
-        ]
-      },
-      { id:'pk_sat_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 轻度面拉',
-        note:'释放低杠后肩部张力；点右上「换动作」可自由替换。',
-        w: [
-          { work:{n:3,r:10,rpe:7,wt:0}, scheme:'1x10 @6/7/8 (护肩)' },
-          { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @ RPE 6 (护肩减量)', note:'释放低杠深蹲后的肩部张力，控制在RPE 6即可。' },
-          { work:{n:2,r:12,rpe:5,wt:0}, name:'绳索面拉 (护肩放松)', scheme:'2x12 @ RPE 5 (极轻护肩)', note:'放松肩袖即可，不留任何酸痛。' }
-        ]
+      { id:'pk_w0_d0_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'绳索面拉 + 肩外旋 (护肩)',
+        note:'严禁力竭辅助；做好肩袖热身与血流恢复，为明天卧推压量组保驾护航。',
+        w: [ { work:{n:2,r:15,rpe:5,wt:0}, scheme:'2x15 @ RPE 5 (护肩减压)' }, null, null, null ]
       },
 
-      // === D2 (Tuesdays: W1=12/29-30 停推休整, W2=01/05 推定开把, W3=01/12 Taper1) ===
-      { id:'pk_tue_rest', day:1, cat:'辅助', tier:'C', lift:'acc', name:'轻面拉 + 肩外旋（可选护肩放松）',
-        note:'12/29–12/30严禁碰杠铃！周一未做的卧推后备与SSB深蹲直接翻篇、绝不补练；此项完全可选，做15分钟轻放松即可，也可直接跳过休息。',
-        w: [
-          { work:{n:2,r:15,rpe:4,wt:0}, scheme:'可选 2x15 @ RPE 4 (零杠铃疲劳)' },
-          null,
-          null
-        ]
+      { id:'pk_w0_d1_bp', day:1, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推 (减组保强)',
+        note:'元旦三连练 D2：80% 压量保强（仅 2 组 × 3 次，RPE 7–7.5）；彻底取消变式与三头辅助，做完直接收工！',
+        w: [ { work:{n:2,r:3,rpe:7,wt:r25(e.bp*0.80)}, scheme:'2x3 80% e1RM (RPE 7–7.5)' }, null, null, null ]
       },
-      { id:'pk_tue_bp', day:1, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
-        note:'01/05单次@8.5-9锁定自测开把；01/12整理期3x2 70%神经激活。',
+      { id:'pk_w0_d1_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'极轻肩部放松 / 散步恢复',
+        note:'本日严禁上重辅助与深蹲硬拉；可选 2 组极轻弹力带面拉放松，保住明天蹲拉状态。',
+        w: [ { work:{n:2,r:15,rpe:4.5,wt:0}, scheme:'可选 2x15 @ RPE 4–5 (零疲劳)' }, null, null, null ]
+      },
+
+      { id:'pk_w0_d2_sq', day:2, cat:'主要', tier:'S', lift:'sq', swapGroup:'sq_sec', name:'比赛低杠深蹲 (拆分压量)',
+        note:'元旦三连练 D3：严格压量 2×2 @ 80%（RPE ≤ 7.5），肩紧可点右上「换动作」切 SSB；严禁多加组！',
+        w: [ { work:{n:2,r:2,rpe:7,wt:r25(e.sq*0.80)}, scheme:'2x2 80% e1RM (RPE ≤ 7.5)' }, null, null, null ]
+      },
+      { id:'pk_w0_d2_dl', day:2, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (传统拆分压量)',
+        note:'传统站姿 1–2×2 @ 77.5%（RPE ≤ 7.5），不拉到力竭保护下背；练完后 01/03–01/04 彻底连休 2 天！',
+        w: [ { work:{n:2,r:2,rpe:7,wt:r25(e.dl*0.775)}, scheme:'1–2x2 75–80% e1RM (不力竭)' }, null, null, null ]
+      },
+      { id:'pk_w0_d2_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'轻度面拉 (释放肩压)',
+        note:'仅做 2 组极轻面拉放松低杠后的肩部张力，取消所有其他辅助。',
+        w: [ { work:{n:2,r:12,rpe:5,wt:0}, scheme:'2x12 @ RPE 5 (极轻)' }, null, null, null ]
+      },
+
+      // ==================== W1–W3 D1 (Tuesdays: 01/05, 01/12, 01/19 Taper1) ====================
+      { id:'pk_v5_tue_bp', day:0, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推',
+        note:'01/05回暖减1组抵消元旦刺激；01/12单次@8.5-9定开把；01/19 Taper1轻重神经激活。',
         w: [
           null,
+          { work:{n:2,r:2,rpe:6.5,wt:r25(e.bp*0.80)}, name:'比赛暂停卧推 (回暖检验)', scheme:'2x2 77.5–80% (RPE 6–6.5)', note:'较原计划减1组抵消元旦三连练刺激，重点检验停顿起杠是否轻快干脆（约132.5–135kg）。' },
           { top:{n:1,r:1,rpe:9,wt:PK_BP_W2}, back:{n:2,r:1,wt:r25(PK_BP_W2*0.85)}, name:'比赛暂停卧推 (定开把)', scheme:'1x1@8.5-9(定开把) + 后备2x1(-15%)', note:'胸口轻停0.5–1秒，按当日体感在155–162.5kg区间锁定真实单次，后备按实际顶组减15%。' },
-          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.70)}, name:'比赛暂停卧推 (神经激活)', scheme:'Taper1 3x2 70% e1RM', note:'彻底取消辅助；若想错开测单项最高极限，可将卧推1RM自测放在本日。' }
+          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.70)}, name:'比赛暂停卧推 (神经激活)', scheme:'Taper1 3x2 70% e1RM', note:'彻底取消辅助；只做高速神经唤醒，不留任何酸痛。' }
         ]
       },
-      { id:'pk_tue_sq', day:1, cat:'次要', tier:'B', lift:'sq', swapGroup:'sq_sec', name:'SSB 安全杆深蹲 (护肩技术)',
-        note:'01/05用SSB护肩减压；01/12整理期切回低杠轻重3x2 70%保持神经兴奋。',
+      { id:'pk_v5_tue_sq', day:0, cat:'次要', tier:'B', lift:'sq', swapGroup:'sq_sec', name:'SSB 安全杆深蹲 (护肩技术)',
+        note:'01/05完成210kg SSB顶组目标；01/12 3x1@80%护肩；01/19切回低杠3x2@70%神经激活。',
         w: [
           null,
-          { work:{n:3,r:1,rpe:6.5,wt:r25(e.ssb*0.80)}, tier:'B', name:'SSB 安全杆深蹲 (护肩技术)', scheme:'3x1 80% SSB e1RM', note:'用SSB替代低杠保护肩肘，为卧推腾出恢复空间（187.5–190kg）。' },
+          { top:{n:1,r:2,rpe:8,wt:PK_SSB_W1}, back:{n:2,r:2,wt:r25(PK_SSB_W1*0.85)}, tier:'B', name:'SSB 安全杆深蹲 (210kg 顶组达标)', scheme:'顶组 1x2@8(210kg) + 后备 2x2(-15%)', note:'连休2天满血后精准拿下 210kg×2 SSB 执念！顶组严格压在 RPE 8 左右，后备2组轻重收尾绝不透支周四硬拉。' },
+          { work:{n:3,r:1,rpe:6.5,wt:r25(e.ssb*0.80)}, tier:'B', name:'SSB 安全杆深蹲 (护肩技术)', scheme:'3x1 80% SSB e1RM', note:'用SSB替代低杠保护肩肘，为本日卧推定开把与周六低杠腾出恢复空间。' },
           { work:{n:3,r:2,rpe:5.5,wt:r25(e.sq*0.70)}, tier:'S', name:'比赛低杠深蹲 (神经激活)', scheme:'Taper1 3x2 70% 低杠 e1RM', note:'轻重高速，只做神经激活，绝不留酸痛。' }
         ]
       },
-      { id:'pk_tue_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_back_tri', name:'高位下拉 (护背降量)',
-        note:'01/05取消三头下压减少肘疲劳；01/12整理期彻底取消辅助。',
+      { id:'pk_v5_tue_acc', day:0, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_back_tri', name:'高位下拉 (护背降量)',
+        note:'冲刺期取消三头下压保护肘关节；01/19 Taper1 彻底取消辅助。',
         w: [
           null,
+          { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @ RPE 6 (护背不加三头)' },
           { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @ RPE 6 (取消三头下压)' },
           null
         ]
       },
 
-      // === D3 (Thursdays: W1=12/31 拉大波峰, W2=01/07 拉维持, W3=01/14 Taper2) ===
-      { id:'pk_thu_dl', day:2, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉 (传统站姿)',
-        note:'12/31距测16天最终大拉波峰；01/07用4–5x1 75%高速维持；01/14整理期2x1 55%极轻激活。',
+      // ==================== W1–W3 D2 (Thursdays: 01/07, 01/14, 01/21 Taper2) ====================
+      { id:'pk_v5_thu_dl', day:1, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉 (传统站姿)',
+        note:'01/07距测16天最终大拉波峰；01/14 4–5x1@75%高速维持；01/21 Taper2 2x1@55%极轻激活。',
         w: [
-          { top:{n:1,r:1,rpe:9,wt:PK_DL_W1}, back:{n:2,r:1,wt:r25(PK_DL_W1*0.85)}, name:'比赛硬拉 (传统站姿 · 大波峰)', scheme:'1x1@8.5-9(最终大拉) + 后备1–2x1(-15%)', note:'仅用比赛传统站姿，严禁再碰相扑！若热身腰臀发紧，顶组降至1x1@8（约210kg）即可，后备做1-2组。' },
-          { work:{n:4,r:1,rpe:6,wt:r25(e.dl*0.75)}, name:'比赛硬拉 (高速维持)', scheme:'波谷高速 4–5x1 75% e1RM', note:'由6组减至4–5组（手感极佳可点「+加一组」做到第5组），每把像火箭一样快，不攒腰疲劳。' },
+          null,
+          { top:{n:1,r:1,rpe:9,wt:PK_DL_W1}, back:{n:2,r:1,wt:r25(PK_DL_W1*0.85)}, name:'比赛硬拉 (传统站姿 · 大波峰)', scheme:'1x1@8.5-9(最终大拉) + 后备1–2x1(-15%)', note:'仅用传统熟悉站姿，严禁碰相扑！若热身腰臀发紧，顶组降至1x1@8（约210kg）即可，后备视体感做1-2组。' },
+          { work:{n:4,r:1,rpe:6,wt:r25(e.dl*0.75)}, name:'比赛硬拉 (高速维持)', scheme:'波谷高速 4–5x1 75% e1RM', note:'由AL模板6组适配至4–5组（手感极佳可点「+加一组」做到第5组），每把像火箭一样快，不攒腰疲劳。' },
           { work:{n:2,r:1,rpe:5,wt:r25(e.dl*0.55)}, name:'比赛硬拉 (极轻激活)', scheme:'Taper2 2x1 55% e1RM', note:'彻底取消辅助，练完早睡、足量碳水充能！' }
         ]
       },
-      { id:'pk_thu_bp', day:2, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛暂停卧推 (技术组)',
-        note:'精准模拟胸口轻停与启动速度；01/14做完3x1 65%立即回家早睡充碳。',
+      { id:'pk_v5_thu_bp', day:1, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛暂停卧推 (技术组)',
+        note:'精准模拟胸口轻停与启动速度；01/21做完3x1 65%立即回家早睡充碳。',
         w: [
-          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.725)}, name:'比赛暂停卧推 (轻技术组)', scheme:'3x2 72.5% e1RM (轻找手感)', note:'刚结束两天停推恢复，只找流畅轨迹与胸口停顿，严禁临时加重。' },
+          null,
+          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.725)}, name:'比赛暂停卧推 (轻技术组)', scheme:'3x2 72.5% e1RM (轻找手感)', note:'只找流畅轨迹与胸口停顿，严禁临时加重。' },
           { work:{n:3,r:1,rpe:6.5,wt:r25(e.bp*0.825)}, name:'比赛暂停卧推 (技术组)', scheme:'3x1 82.5% e1RM (胸口轻停)', note:'精准模拟胸口停顿与启动速度（约140kg）。' },
           { work:{n:3,r:1,rpe:5,wt:r25(e.bp*0.65)}, name:'比赛暂停卧推 (极轻激活)', scheme:'Taper2 3x1 65% e1RM', note:'保持胸口停顿手感即可，严禁加组。' }
         ]
       },
-      { id:'pk_thu_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'绳索面拉 (护肩维持)',
-        note:'冲刺期砍掉腿屈伸等下肢辅助专注护肩；01/14整理期彻底取消辅助。',
+      { id:'pk_v5_thu_acc', day:1, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_shoulder_core', name:'绳索面拉 (护肩维持)',
+        note:'冲刺期砍掉腿屈伸等下肢辅助专注护肩；01/21 Taper2 彻底取消辅助。',
         w: [
+          null,
           { work:{n:2,r:12,rpe:6,wt:0}, scheme:'2x12 @ RPE 6 (砍掉腿屈伸)' },
           { work:{n:2,r:12,rpe:5.5,wt:0}, scheme:'2x12 @ RPE 5–6 (极低疲劳)' },
           null
         ]
       },
 
-      // === D4 (1RM Self-Test Day: W3 only, 01/16 Sat) ===
-      { id:'pk_meet_sq', day:3, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲 (三把自测)',
-        note:'参考开把91.5%(252.5-255kg)→二把97%(267.5-270kg)→三把101%+(280-285kg)；务必架安全杠+找人保护，大重量休5-7分钟！',
-        w: [ null, null, { meet:[r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
+      // ==================== W1–W2 D3 (Saturdays: 01/09 蹲波谷, 01/16 蹲定开把) ====================
+      { id:'pk_v5_sat_sq', day:2, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲',
+        note:'蹲前2组轻面拉护肩；01/09波谷3x3@85%攒恢复；01/16距测7天稳压RPE 9以内锁定开把！',
+        w: [
+          null,
+          { work:{n:3,r:3,rpe:7,wt:r25(e.sq*0.85)}, scheme:'波谷等重 3x3 85% (RPE 6.5–7)', note:'适配MEV-MRV由4组减至3组攒恢复；蹲前做2组轻面拉护肩，严禁额外加练相扑。' },
+          { top:{n:1,r:1,rpe:9,wt:PK_SQ_W2}, back:{n:2,r:1,wt:r25(PK_SQ_W2*0.85)}, scheme:'1x1@8.5-9(定开把) + 后备1–2x1(-15%)', note:'稳压在RPE 9以内锁定自测开把，严禁冲RPE 10极限；务必架好安全杠，后备视体感做1-2组。' },
+          null
+        ]
       },
-      { id:'pk_meet_bp', day:3, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推 (三把自测)',
-        note:'按01/05实测锁定三把；胸口轻停0.5–1秒再推，保持干净标准，为降93kg级留下真实基线。',
-        w: [ null, null, { meet:[r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
+      { id:'pk_v5_sat_bp', day:2, cat:'次要', tier:'S', lift:'bp', swapGroup:'bp_sec', name:'比赛暂停卧推 (技术/速度)',
+        note:'高速起杠、明确胸口轻停0.5–1秒。',
+        w: [
+          null,
+          { work:{n:3,r:2,rpe:6,wt:r25(e.bp*0.775)}, name:'比赛暂停卧推 (技术组)', scheme:'3x2 77.5% e1RM (流畅启动)', note:'维持卧推神经频率，为下周二（01/12）定开把铺垫。' },
+          { work:{n:3,r:2,rpe:5.5,wt:r25(e.bp*0.70)}, name:'比赛暂停卧推 (速度组)', scheme:'3x2 70% e1RM (速度)', note:'高速起杠、保持神经通路，不留疲劳。' },
+          null
+        ]
       },
-      { id:'pk_meet_dl', day:3, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉 (三把自测)',
-        note:'采用传统熟悉站姿，拉紧空隙再启动；包里备运动饮料/香蕉防血糖下滑，测完后1月下旬再系统学相扑。',
-        w: [ null, null, { meet:[r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
+      { id:'pk_v5_sat_dl', day:2, cat:'次要', tier:'S', lift:'dl', swapGroup:'dl_sec', name:'比赛硬拉 (传统校准组)',
+        note:'01/09极轻传统单次排酸校准；01/16距测7天取消硬拉彻底攒恢复。',
+        w: [
+          null,
+          { work:{n:2,r:1,rpe:5.5,wt:r25(e.dl*0.60)}, scheme:'2x1 60% e1RM (排酸校准)', note:'仅2组极轻传统单次，速度拉满；严禁碰相扑。' },
+          null,
+          null
+        ]
+      },
+      { id:'pk_v5_sat_acc', day:2, cat:'辅助', tier:'C', lift:'acc', swapGroup:'acc_post', name:'坐姿划船 + 轻度面拉',
+        note:'释放低杠后肩部张力；点右上「换动作」可自由替换。',
+        w: [
+          null,
+          { work:{n:2,r:10,rpe:6,wt:0}, scheme:'2x10 @ RPE 6 (护肩减量)', note:'释放低杠深蹲后的肩部张力，控制在RPE 6即可。' },
+          { work:{n:2,r:12,rpe:5,wt:0}, name:'绳索面拉 (护肩放松)', scheme:'2x12 @ RPE 5 (极轻护肩)', note:'放松肩袖即可，不留任何酸痛。' },
+          null
+        ]
+      },
+
+      // ==================== W3 D3 (1RM Self-Test Day: 01/23 Sat) ====================
+      { id:'pk_v5_meet_sq', day:2, cat:'主要', tier:'S', lift:'sq', name:'比赛低杠深蹲 (三把自测)',
+        note:'参考开把91.5%(252.5-255kg)→二把97%(267.5-270kg)→三把101%+(277.5-285kg)；务必架安全杠+找人保护，大重量休5-7分钟！',
+        w: [ null, null, null, { meet:[r25(e.sq*0.915), r25(e.sq*0.97), r25(e.sq*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
+      },
+      { id:'pk_v5_meet_bp', day:2, cat:'主要', tier:'S', lift:'bp', name:'比赛暂停卧推 (三把自测)',
+        note:'按01/12实测锁定三把；胸口轻停0.5–1秒再推，保持干净标准，为后续降93kg级留下真实基线。',
+        w: [ null, null, null, { meet:[r25(e.bp*0.915), r25(e.bp*0.97), r25(e.bp*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
+      },
+      { id:'pk_v5_meet_dl', day:2, cat:'主要', tier:'S', lift:'dl', name:'比赛硬拉 (三把自测)',
+        note:'采用传统熟悉站姿，拉紧空隙再启动；包里备运动饮料/香蕉防血糖下滑，测完后再系统学习相扑硬拉。',
+        w: [ null, null, null, { meet:[r25(e.dl*0.915), r25(e.dl*0.97), r25(e.dl*1.01)], scheme:'自测三把：91.5% / 97% / 101%+' } ]
       }
     ]
   };
@@ -1353,7 +1403,7 @@ function resetSwapDefault() {
 function getDaysToComp() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const parts = (state.compDate || '2027-01-16').split('-').map(Number);
+  const parts = (state.compDate || '2027-01-23').split('-').map(Number);
   const target = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 16);
   return Math.round((target - today) / 86400000);
 }
@@ -1733,7 +1783,7 @@ function renderPeakTab(plans) {
     <div class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="hero-badge">v4 自测冲刺 · 12/29–01/16</span>
+          <span class="hero-badge">v5 自测冲刺 · 12/31–01/23</span>
           <h2 class="hero-title">1RM自测冲刺与整理期</h2>
           <p class="hero-sub">${cal.tag}</p>
         </div>
@@ -1765,38 +1815,49 @@ function renderPeakTab(plans) {
     </div>
   `;
 
-  if (w === 0 && d === 1) {
+  if (w === 0) {
     html += `
-      <div class="card" style="background:rgba(16,185,129,0.10);border-color:rgba(16,185,129,0.38);">
-        <div style="font-size:13px;font-weight:800;color:#059669;margin-bottom:4px;">🛑 12/29（周二）– 12/30（周三）强制排疲劳休整（停推停蹲）</div>
+      <div class="card" style="background:var(--accent-soft);border-color:rgba(255,149,0,0.38);">
+        <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px;">🔥 元旦三连练压量协议（12/31 – 01/02）</div>
         <div style="font-size:12px;color:var(--text);line-height:1.55;">
-          周一已推 150 kg 疲劳顶组，且周六深蹲 + 临时相扑硬拉叠加了神经疲劳。<b>周一未做的卧推后备组、SSB 深蹲与辅助直接翻篇，绝对不补！</b><br>
-          这两天彻底不碰杠铃，睡足 7–8 小时、吃够碳水与盐分，为周四（12/31）硬拉大波峰满血蓄力。
+          连续三天训练必须<b>严格压量、严禁力竭</b>（全周有效组压在 MEV 以下），利用这几天充足睡眠与碳水保持手感。<br>
+          <b>01/03（周日）– 01/04（周一）务必彻底连休 2 天</b>，让神经满血超量恢复，迎接 01/05 的 210 kg SSB 与冲刺主周！
         </div>
       </div>
     `;
   }
 
-  if (w === 2 && (d === 1 || d === 2)) {
+  if (w === 1 && d === 0) {
+    html += `
+      <div class="card" style="background:var(--blue-soft);border-color:rgba(0,122,255,0.35);">
+        <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:4px;">🎯 本日亮点：210 kg SSB 深蹲顶组达标</div>
+        <div style="font-size:12px;color:var(--text);line-height:1.55;">
+          经过 01/03–04 两天完整休息，今天把之前跳过的 <b>210 kg×2 SSB 深蹲</b> 安排为护肩技术顶组（控在 RPE 8 左右），后备 2 组减 15% 轻松收尾，绝不透支周四（01/07）硬拉波峰。
+        </div>
+      </div>
+    `;
+  }
+
+  if (w === 3 && (d === 0 || d === 1)) {
     html += `
       <div class="card" style="background:var(--accent-soft);border-color:rgba(255,149,0,0.35);">
         <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px;">⚡ 自测前整理期（Taper）执行铁律</div>
         <div style="font-size:12px;color:var(--text);line-height:1.55;">
-          01/12（周二）与 01/14（周四）彻底取消所有辅助，只做轻重高速神经激活；吃够碳水、睡足 ≥7 小时。<br>
-          如想错开测单项绝对天花板，也可把<b>卧推 1RM 自测</b>提前放到 01/12（周二），01/16（周六）专攻深蹲+硬拉。
+          01/19（周二）与 01/21（周四）彻底取消所有辅助，只做轻重高速神经激活；碳水吃够、睡足 ≥7.5 小时。<br>
+          因无硬性赛期约束，若想分天测单项最高极限，也可把<b>卧推 1RM 自测</b>提前到 01/19，01/23 专攻深蹲 + 硬拉。
         </div>
       </div>
     `;
   }
 
-  if (w === 2 && d === 3) {
+  if (w === 3 && d === 2) {
     html += `
       <div class="card" style="background:rgba(16,185,129,0.10);border-color:rgba(16,185,129,0.38);">
-        <div style="font-size:13px;font-weight:800;color:#059669;margin-bottom:4px;">🎯 01/16（周六）1RM 极限自测日安全与续航要点</div>
+        <div style="font-size:13px;font-weight:800;color:#059669;margin-bottom:4px;">🎯 01/23（周六）1RM 极限自测日安全与续航要点</div>
         <div style="font-size:12px;color:var(--text);line-height:1.55;">
           1. 深蹲/卧推冲大重量务必<b>架好安全杠并找人保护</b>，单次极限间歇休足 <b>5–7 分钟</b>。<br>
-          2. 卧推胸口轻停 0.5–1 秒、深蹲保证达标深度，给 1 月下旬降 93kg 级留下一组真实力量基线。<br>
-          3. 包里备好运动饮料或香蕉，三项连测至硬拉时及时补糖续航！
+          2. 卧推胸口轻停 0.5–1 秒、深蹲保证达标深度，给后续降 93kg 级留下一组真实力量基线。<br>
+          3. 如当日睡眠欠佳或手感虚高，无需硬顶，直接顺延 1–2 天再测即可！包里备好运动饮料或香蕉续航。
         </div>
       </div>
     `;
@@ -1845,7 +1906,7 @@ function renderPlanTab(plans) {
     vol[ex.lift] += cnt;
   });
   const mm = MEV_MRV[ph];
-  const isDeload = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && w === 2);
+  const isDeload = (ph === 'HY' && w === 4) || (ph === 'ST' && w === 3) || (ph === 'PK' && (w === 0 || w === 3));
 
   const volCard = (name, val, range) => {
     const ok = isDeload || (val >= range[0] && val <= range[1]);
@@ -1853,7 +1914,7 @@ function renderPlanTab(plans) {
       <div class="vol-item">
         <div class="vol-name">${name}有效组</div>
         <div class="vol-num ${ok ? 'vol-ok' : 'vol-warn'}">${val} 组</div>
-        <div class="vol-range">${isDeload ? '减载/整理周' : `MEV ${range[0]} – MRV ${range[1]}`}</div>
+        <div class="vol-range">${isDeload ? (ph==='PK' && w===0 ? '压量过渡(≤MEV)' : '减载/整理周') : `MEV ${range[0]} – MRV ${range[1]}`}</div>
       </div>
     `;
   };
@@ -2092,7 +2153,7 @@ function triggerImportJSON() {
     reader.onload = ev => {
       try {
         const parsed = JSON.parse(ev.target.result);
-        state = { ...DEFAULT_STATE, ...parsed, v3Migrated: true, v4Migrated: true };
+        state = { ...DEFAULT_STATE, ...parsed, v3Migrated: true, v4Migrated: true, v5Migrated: true };
         saveState();
         applyTheme();
         render();
