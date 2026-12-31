@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PL冲刺v6" />
+  <meta name="apple-mobile-web-app-title" content="PL冲刺v7" />
   <meta name="theme-color" content="#0b0f17" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>力量举冲刺期日志 v6 · MEV-MRV 校准版</title>
+  <title>力量举冲刺期日志 v7 · MEV-MRV 校准版</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -90,10 +90,10 @@
       border-radius: 14px; margin-bottom: 14px; overflow: hidden;
     }
     .day-card.peak-day { border-color: rgba(239,68,68,0.5); }
+    .day-card.today-day { border-color: rgba(59,130,246,0.75); box-shadow: 0 0 0 1px rgba(59,130,246,0.25); }
     .day-header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: var(--card-2); border-bottom: 1px solid var(--border);
-      cursor: pointer;
     }
     .day-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .day-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -117,6 +117,7 @@
     .b-sec  { background: var(--blue-soft); color: #93c5fd; }
     .b-acc  { background: rgba(148,163,184,0.16); color: #cbd5e1; }
     .b-peak { background: var(--amber-soft); color: #fcd34d; }
+    .b-green { background: var(--green-soft); color: #86efac; }
 
     .btn-xs {
       font-size: 11px; padding: 4px 8px; border-radius: 7px;
@@ -161,7 +162,6 @@
       margin-top: 6px; font-size: 11.5px; color: #93c5fd;
     }
 
-    /* Timer Bar */
     .timer-bar {
       position: sticky; top: calc(var(--safe-top) + 4px); z-index: 20;
       background: rgba(19, 27, 43, 0.94); backdrop-filter: blur(10px);
@@ -172,7 +172,6 @@
     .timer-display { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 56px; }
     .timer-btns { display: flex; gap: 5px; flex-wrap: wrap; }
 
-    /* Sections */
     .section { display: none; }
     .section.active { display: block; }
 
@@ -181,9 +180,7 @@
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .card h2 { margin: 0 0 10px; font-size: 15.5px; }
-    .card h3 { margin: 12px 0 6px; font-size: 13.5px; color: #cbd5e1; }
 
-    /* MEV/MRV Bars */
     .vol-row { margin-bottom: 12px; }
     .vol-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
     .bar-track {
@@ -193,7 +190,6 @@
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
     .vol-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
-    /* Inputs & Buttons */
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
     .btn {
@@ -215,7 +211,6 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    /* Bottom Nav */
     nav.bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: rgba(11, 15, 23, 0.95); backdrop-filter: blur(12px);
@@ -231,7 +226,6 @@
     .nav-btn .ico { font-size: 17px; }
     .nav-btn.active { color: var(--blue); background: var(--blue-soft); }
 
-    /* Modal */
     .modal-mask {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50;
       display: none; align-items: flex-end; justify-content: center;
@@ -260,9 +254,9 @@
     <header>
       <div class="title-wrap">
         <h1>力量举冲刺期日志</h1>
-        <div class="subtitle">周二/四/六三练 · 周六大强度 · 01/23 1RM 自测</div>
+        <div class="subtitle">12/31 推拉合并 · 01/01 休 · 01/02 周六大强度 · 01/23 自测</div>
       </div>
-      <div class="version-pill">v6 · MEV-MRV</div>
+      <div class="version-pill">v7 · MEV-MRV</div>
     </header>
 
     <div class="summary-strip" id="topSummary"></div>
@@ -293,21 +287,21 @@
       <div class="card">
         <h2>冲刺期个人 MEV–MRV 红线核对</h2>
         <div class="subtitle" style="margin-bottom:12px;">
-          严格锚定个人基准：深蹲 <b>4.5–8</b> 组 ｜ 卧推 <b>6–11.5</b> 组 ｜ 硬拉 <b>2–7.5</b> 组（周有效组数）
+          严格锚定个人基准：深蹲 <b>4.5–8</b> 组 ｜ 卧推 <b>6–11.5</b> 组 ｜ 硬拉 <b>2–7.5</b> 组（固定周 + 任意 7 天滚动零超 MRV）
         </div>
         <div class="pills" id="volWeekPills"></div>
         <div id="volBarsContainer"></div>
       </div>
       <div class="card">
-        <h2>全周期容量与吨位总览</h2>
+        <h2>全周期容量总览（W1–W3 + Taper）</h2>
         <div id="volTableWrap"></div>
       </div>
       <div class="card">
         <h2>执行 3 条底线</h2>
         <ul style="margin:0;padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.65;">
+          <li><b>12/31 推拉合并顺序：先卧推、再硬拉</b>（共 6 组主项，辅助严控精简），01/01 完整休息，留足 48 小时给 01/02 周六深蹲。</li>
           <li><b>相扑硬拉只放周六 60% 技术槽位</b>：01/07 波峰与 01/23 自测用最稳站距，绝不再计划外加 180 kg。</li>
-          <li><b>绝不补练，绝不加组</b>：12/28 未做的 SSB 已翻篇；手感极佳宁可微调 +2.5~5 kg，不突破 MRV 组数上限。</li>
-          <li><b>01/12 后砍掉一切力竭辅助</b>：睡够 7h+、足量碳水，01/22 赛前晚不控碳。</li>
+          <li><b>绝不补练，绝不加组</b>：12/28 未做的 SSB 已翻篇；01/16 进入 Taper 后彻底取消全部辅助，01/22 赛前晚高碳早睡。</li>
         </ul>
       </div>
     </section>
@@ -331,7 +325,7 @@
           </div>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:8px;">
-          卧推已按 12/28 实际状态（150 kg×1）保守校准至 <b>162.5 kg</b>；若 W2 01/05 推 137.5×3 明显 ≤ RPE 7.5，可在此调回 165–170 kg，全部目标重量自动同步。
+          卧推已按 12/28 实际状态（150 kg×1）保守校准至 <b>162.5 kg</b>；若 12/31 推 130×3 或 01/05 推 137.5×3 明显 ≤ RPE 7.5，可在此调回 165–170 kg，全部目标重量自动同步。
         </div>
       </div>
 
@@ -376,7 +370,7 @@
       <div class="card">
         <h2>JSON 导入 / 导出备份</h2>
         <div class="subtitle" style="margin-bottom:8px;">
-          本地存储 Key：<code>pl_offline_v3_state</code>（兼容 v5 旧记录，自动升级 v6 课表）
+          本地存储 Key：<code>pl_offline_v3_state</code>（兼容旧版记录，自动升级 v7 课表）
         </div>
         <textarea id="jsonBox" placeholder="点击“导出当前 JSON”生成备份，或粘贴历史 JSON 后点击“导入恢复”"></textarea>
         <div class="btn-row">
@@ -385,14 +379,14 @@
         </div>
         <div class="btn-row">
           <button class="btn secondary" onclick="importJSON()">从文本框导入恢复</button>
-          <button class="btn danger" onclick="resetV6Plan()">重置打卡（保留 1RM）</button>
+          <button class="btn danger" onclick="resetV7Plan()">重置打卡（保留 1RM）</button>
         </div>
       </div>
 
       <div class="card">
         <h2>PWA 离线缓存状态</h2>
         <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">
-          当前版本：<b>v6（pl-pwa-v6）</b><br />
+          当前版本：<b>v7（pl-pwa-v7）</b><br />
           若 iPhone 主屏幕打开后未自动刷新，可点击下方按钮强制清理缓存并拉取最新 GitHub Pages 版本。
         </div>
         <button class="btn secondary" onclick="forceRefreshSW()">强制刷新离线缓存</button>
@@ -434,7 +428,7 @@
 
 <script>
 const STORAGE_KEY = 'pl_offline_v3_state';
-const PLAN_VERSION = 'v6_mev_mrv_20270123';
+const PLAN_VERSION = 'v7_mev_mrv_1231_merged';
 
 const MEV_MRV = {
   SQ: { name: '深蹲', mev: 4.5, mrv: 8.0 },
@@ -442,7 +436,6 @@ const MEV_MRV = {
   DL: { name: '硬拉', mev: 2.0, mrv: 7.5 }
 };
 
-// RTS RPE Percentage Table (reps 1..10, rpe 10 down to 6.5)
 const RPE_TABLE = {
   1:  {10:1.000, 9.5:0.978, 9:0.955, 8.5:0.939, 8:0.922, 7.5:0.907, 7:0.892, 6.5:0.878, 6:0.863},
   2:  {10:0.955, 9.5:0.939, 9:0.922, 8.5:0.907, 8:0.892, 7.5:0.878, 7:0.863, 6.5:0.850, 6:0.837},
@@ -471,24 +464,41 @@ function r25(x) { return Math.round(x / 2.5) * 2.5; }
 const PLAN = [
   {
     id: 'W1',
-    label: 'W1 已录/连休',
+    label: 'W1 今日合并',
     bannerType: 'warn',
-    banner: '已完成 12/26（W1 D1 蹲 250 kg + 180 kg 相扑）及 12/28（卧推 150 kg×1，SSB 略过）。12/31–01/03 连休 4 天 + 01/04 顺休，不补练，彻底清疲劳后切入 W2。',
+    banner: 'W1（12/26–01/01）：深蹲 5 组 / 卧推 10 组 / 硬拉 7 组，全部合规。今天 12/31 合并完成卧推 4×3 + 硬拉 2×2，明天 01/01 完整休息，刚好给周六 01/02 大强度深蹲留出 48 小时恢复。',
     days: [
       {
-        id: 'w1-d1', date: '12/26（周六）', tag: 'D1 蹲主 · 已完成', peak: true,
-        meta: '冲刺期起点（历史打卡归档）',
+        id: 'w1-d3-merged', date: '12/31（周四·今天）', tag: '推拉合并收尾', peak: false, today: true,
+        meta: '合并原 12/31 拉主 + 01/01 推主 · 建议先卧推再硬拉 · 明日 01/01 全休',
         items: [
-          { id: 'w1d1-sq', name: '比赛深蹲（主）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 5, reps: 2, pct: 0.91, fixedDesc: '基准 1×2@9 (250 kg) + 后备组', note: '已完成 250 kg 顶组，符合冲刺期启动强度', light: false, prefill: { w: 250, r: 2, rpe: 9, done: true } },
-          { id: 'w1d1-dl', name: '相扑硬拉学习（额外）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 3, reps: 1, pct: 0.78, fixedDesc: '180 kg 相扑站距练习', note: '约 78% 1RM 额外负荷；后续相扑仅放周六 60% 技术槽', light: false, prefill: { w: 180, r: 1, rpe: 7, done: true } }
+          { id: 'w1m-bp', name: '比赛停顿卧推（主 · 先做）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 4, reps: 3, pct: 0.80, note: '先卧推不受硬拉疲劳干扰；停顿利落，严禁磨杠（备选 1×2@8.5 145 + 3×2 127.5）', light: false },
+          { id: 'w1m-dl', name: '比赛硬拉（主 · 后做）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 2, reps: 2, pct: 0.85, note: '12/26 已有 5×1 轻技术+180相扑，今天锁死 2×2（W1 总计 7 组 ≤ 7.5 MRV），RPE ≤ 8', light: false },
+          { id: 'w1m-pull', name: '垂直拉（高位下拉/引体）', lift: null, swapKey: 'ACC_PULL', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '2–3 组 @7–8', note: '合并日精简辅助，绝不力竭', light: true },
+          { id: 'w1m-shd', name: '面拉 / 肩部 + 核心收尾', lift: null, swapKey: 'ACC_SHD', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '面拉 2×10 + 核心/三头选做 2 组 @7', note: '控制总时长，留力给 01/02 周六深蹲', light: true }
         ]
       },
       {
-        id: 'w1-d2', date: '12/28（周一）', tag: 'D2 推主 · 半节止损', peak: false,
-        meta: '卧推 150 kg×1 止损，未做 SSB（不补练）',
+        id: 'w1-rest-0101', date: '01/01（周五·明天）', tag: '完整休息日', peak: false,
+        meta: '有事停训 · 恰好形成 48 小时下肢与神经完整恢复窗口',
         items: [
-          { id: 'w1d2-bp', name: '比赛卧推（主）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.92, fixedDesc: '实测 150 kg × 1', note: '据此将 W2 卧推基准保守回调至 162.5 kg，避免过度疲劳', light: false, prefill: { w: 150, r: 1, rpe: 9.5, done: true } },
-          { id: 'w1d2-rest', name: '12/31–01/04 完整休息窗口', lift: null, swapKey: null, tier: '恢复', sets: 0, reps: 0, pct: 0, fixedDesc: '连休 4 天 + 01/04 顺休', note: '睡够 7.5h+，保证碳水与蛋白质，准备 01/05 重启 W2', light: true, prefill: { done: false } }
+          { id: 'w1-r0101', name: '01/01 完整休息与碳水补给', lift: null, swapKey: null, tier: '恢复', sets: 0, reps: 0, pct: 0, fixedDesc: '零训练 · 睡够 7.5h+', note: '备战明天 01/02（周六）235 kg 4×3 大强度低杠深蹲', light: true }
+        ]
+      },
+      {
+        id: 'w1-d1-hist', date: '12/26（周六·已归档）', tag: 'W1 D1 蹲主 · 已完成', peak: false,
+        meta: '已练：250 kg 深蹲顶组 + 5×2 卧推 + 5×1 硬拉（另含 180 kg 相扑）',
+        items: [
+          { id: 'w1d1-sq', name: '比赛深蹲（主）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 5, reps: 2, pct: 0.91, fixedDesc: '1×2@9 (250 kg) + 4×2 (-15%)', note: '已完成 5 组，已过深蹲 MEV (4.5)，故 12/28 未做 SSB 不补练', light: false, prefill: { w: 250, r: 2, rpe: 9, done: true } },
+          { id: 'w1d1-bp', name: '比赛卧推（次·速度）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 5, reps: 2, pct: 0.70, fixedDesc: '5×2 70%', note: '已完成归档', light: true, prefill: { w: 112.5, r: 2, rpe: 6, done: true } },
+          { id: 'w1d1-dl', name: '比赛硬拉（次）+ 180相扑', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 5, reps: 1, pct: 0.60, fixedDesc: '5×1 60%（另含 180 kg 相扑）', note: '已完成归档', light: true, prefill: { w: 137.5, r: 1, rpe: 6, done: true } }
+        ]
+      },
+      {
+        id: 'w1-d2-hist', date: '12/28（周一·已归档）', tag: 'W1 D2 半节止损', peak: false,
+        meta: '卧推 150 kg×1 止损，SSB 略过不补练',
+        items: [
+          { id: 'w1d2-bp', name: '比赛卧推（实测记录）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.923, fixedDesc: '150 kg × 1', note: '据此将冲刺期卧推基准保守回调至 162.5 kg', light: false, prefill: { w: 150, r: 1, rpe: 9.5, done: true } }
         ]
       }
     ]
@@ -497,38 +507,35 @@ const PLAN = [
     id: 'W2',
     label: 'W2 强度周',
     bannerType: 'info',
-    banner: 'W2（01/05–01/09）：深蹲 7 组 / 卧推 10 组（实质 7）/ 硬拉 6 组（实质 3），全口径与实质组双合规。核心任务：周四硬拉波峰 1×2@9、周六深蹲 4×3@85%。',
+    banner: 'W2（01/02–01/08）：深蹲 7 组 / 卧推 7 组 / 硬拉 5 组（实质 3），周六大强度深蹲 4×3@85%，练完 01/03–01/04 连休 2 天切回常规二/四/六，周四 01/07 冲硬拉波峰 1×2@9。',
     days: [
       {
-        id: 'w2-tue', date: '01/05（周二）', tag: 'D2 推主逻辑', peak: false,
-        meta: '卧推 85%×3 重建节奏 · SSB 轻中保活性',
+        id: 'w2-sat', date: '01/02（周六）', tag: 'W2 D1 蹲主 · 大强度主战日', peak: true,
+        meta: '01/01 全休满血后出战 · 深蹲 4×3@85% · 练完周日周一连休 2 天',
         items: [
-          { id: 'w2d1-bp', name: '比赛卧推', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 4, reps: 3, pct: 0.85, note: '约 RPE 7.5–8，严禁磨杠；若明显轻快可微调至 140 kg', light: false },
-          { id: 'w2d1-sq', name: 'SSB 深蹲', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 2, pct: 0.775, note: '75–77.5% 保动作活性、不抢周六恢复，封顶 RPE 7.5', light: false },
-          { id: 'w2d1-pull', name: '垂直拉（高位下拉/引体）', lift: null, swapKey: 'ACC_PULL', tier: '辅助', sets: 3, reps: 10, pct: 0, fixedDesc: '2–3 组 @7–8', note: '精简辅助，不力竭', light: true },
-          { id: 'w2d1-hinge', name: '轻髋铰链（山羊挺身/轻RDL）', lift: null, swapKey: 'ACC_HINGE', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '2×10 @6–7', note: '保持下背血供，不影响周四硬拉波峰', light: true },
-          { id: 'w2d1-tri', name: '三头肌孤立（绳索下压）', lift: null, swapKey: 'ACC_TRI', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '2×10 @7–8', note: '取消原模板 @10 力竭', light: true }
+          { id: 'w2d1-sq', name: '比赛低杠深蹲', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 4, reps: 3, pct: 0.85, note: '本周核心刺激，组间休满 4–5 分钟，RPE 8–8.5（今天不做卧推）', light: false },
+          { id: 'w2d1-dl', name: '比赛硬拉 / 相扑技术组', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.60, note: '相扑硬拉只放这个 60% 槽位练技术，绝不加到 180 kg', light: true },
+          { id: 'w2d1-acc', name: '肩部 + 轻髋铰链收尾', lift: null, swapKey: 'ACC_SHD', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2×10 @6–7', note: '做完即走，01/03（日）+ 01/04（一）连休 2 天', light: true }
         ]
       },
       {
-        id: 'w2-thu', date: '01/07（周四）', tag: 'D3 拉主逻辑 · 硬拉波峰', peak: true,
-        meta: '本周期硬拉最高强度波峰（1×2@9），用最稳站距',
+        id: 'w2-tue', date: '01/05（周二）', tag: 'W2 D2 推主 · 切回常规', peak: false,
+        meta: '卧推 85%×3 建立强度 · SSB 轻中保活性',
         items: [
-          { id: 'w2d2-dl-top', name: '比赛硬拉（波峰基准组）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 1, reps: 2, pct: 0.922, rpeTarget: 9, note: '按当天状态取 207.5–212.5 kg，优先使用最稳站距', light: false },
-          { id: 'w2d2-dl-back', name: '比赛硬拉（后备组 -15%）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 2, reps: 1, pct: 0.783, backoffOf: 'w2d2-dl-top', backoffRatio: 0.85, note: '顶组重量减 15%，每下干脆快起', light: false },
-          { id: 'w2d2-bp', name: '比赛卧推', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.80, note: '比赛标准停顿，动作利落', light: false },
-          { id: 'w2d2-shd', name: '肩部辅助（面拉/侧平举）', lift: null, swapKey: 'ACC_SHD', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '2×10 @7', note: '护肩为主', light: true },
-          { id: 'w2d2-knee', name: '轻屈膝类 + 核心', lift: null, swapKey: 'ACC_KNEE', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '屈膝 2×10 @7 + 核心 2 组', note: '严控下肢酸痛，留力周六深蹲', light: true }
+          { id: 'w2d2-bp', name: '比赛停顿卧推', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 4, reps: 3, pct: 0.85, note: '约 RPE 7.5–8，严禁磨杠；若明显轻快可微调至 140 kg', light: false },
+          { id: 'w2d2-sq', name: 'SSB 深蹲', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 2, pct: 0.775, note: '75–77.5% 保动作活性、不抢周六恢复，封顶 RPE 7.5', light: false },
+          { id: 'w2d2-pull', name: '垂直拉（高位下拉/引体）', lift: null, swapKey: 'ACC_PULL', tier: '辅助', sets: 3, reps: 10, pct: 0, fixedDesc: '2–3 组 @7–8', note: '精简辅助，不力竭', light: true },
+          { id: 'w2d2-tri', name: '三头肌孤立（绳索下压）', lift: null, swapKey: 'ACC_TRI', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '2×10 @7–8', note: '取消原模板 @10 力竭', light: true }
         ]
       },
       {
-        id: 'w2-sat', date: '01/09（周六）', tag: 'D1 蹲主 · 大强度主战日', peak: true,
-        meta: '本周核心负荷日 · 深蹲 4×3@85% · 休满 4–5 分钟',
+        id: 'w2-thu', date: '01/07（周四）', tag: 'W2 D3 拉主 · 硬拉波峰', peak: true,
+        meta: '全周期硬拉最高强度波峰（1×2@9），用最稳站距',
         items: [
-          { id: 'w2d3-sq', name: '比赛低杠深蹲', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 4, reps: 3, pct: 0.85, note: '本周核心刺激，RPE 8–8.5，组间休满 4–5 分钟', light: false },
-          { id: 'w2d3-bp', name: '比赛卧推（速度组）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.70, note: '爆发速度维持，不磨杠', light: true },
-          { id: 'w2d3-dl', name: '比赛硬拉 / 相扑技术组', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 3, reps: 1, pct: 0.60, note: '相扑硬拉只放这个槽位练技术，绝不加到 180 kg', light: true },
-          { id: 'w2d3-acc', name: '肩部 + 轻髋铰链收尾', lift: null, swapKey: 'ACC_SHD', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2×10 @6–7', note: '做完即走，周日周一连休 2 天恢复', light: true }
+          { id: 'w2d3-dl-top', name: '比赛硬拉（波峰基准组）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 1, reps: 2, pct: 0.922, rpeTarget: 9, note: '按当天状态取 207.5–212.5 kg，用最稳站距', light: false },
+          { id: 'w2d3-dl-back', name: '比赛硬拉（后备组 -15%）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 2, reps: 1, pct: 0.783, backoffOf: 'w2d3-dl-top', backoffRatio: 0.85, note: '顶组减 15%，每下干脆快起', light: false },
+          { id: 'w2d3-bp', name: '比赛停顿卧推', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.80, note: '比赛标准停顿，动作利落', light: false },
+          { id: 'w2d3-acc', name: '肩部 + 轻核心（砍屈膝类）', lift: null, swapKey: 'ACC_SHD', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '肩 2×10 + 核心 2 组 @7', note: '留力给周六 01/09 深蹲定开把', light: true }
         ]
       }
     ]
@@ -537,36 +544,36 @@ const PLAN = [
     id: 'W3',
     label: 'W3 定开把',
     bannerType: 'info',
-    banner: 'W3（01/12–01/16）：深蹲 6 组 / 卧推 11 组（实质 8）/ 硬拉 6 组（实质 4），全部合规。卧推与深蹲冲 1×1@9 锁定 01/23 开把，辅助减半、取消力竭。',
+    banner: 'W3（01/09–01/15）：深蹲 6 组 / 卧推 11 组（实质 8）/ 硬拉 6 组（实质 4），全口径与实质组双合规。周六深蹲、周二卧推分别冲 1×1@9 锁定自测开把，辅助减半、零力竭。',
     days: [
       {
-        id: 'w3-tue', date: '01/12（周二）', tag: 'D2 推主 · 卧推定开把', peak: true,
-        meta: '卧推 1×1@9 + 弹弓 105% 神经超负荷',
+        id: 'w3-sat', date: '01/09（周六）', tag: 'W3 D1 蹲主 · 深蹲定开把', peak: true,
+        meta: '全周期最后一次 95% 大重量深蹲 · 1×1@9 锁定自测开把',
         items: [
-          { id: 'w3d1-bp-top', name: '比赛卧推（基准单次）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.955, rpeTarget: 9, note: '若 155 kg 明显低于 RPE 8.5 可试 157.5–160 kg', light: false },
-          { id: 'w3d1-sling', name: '弹弓卧推（机械超负荷）', lift: 'BP', swapKey: 'BP', tier: '超负荷', sets: 2, reps: 2, pct: 1.00, backoffOf: 'w3d1-bp-top', backoffRatio: 1.05, note: '基准组完成重量 × 105%，适应超大重量神经募集', light: false },
-          { id: 'w3d1-bp-back', name: '比赛卧推（后备组 -15%）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 2, reps: 1, pct: 0.81, backoffOf: 'w3d1-bp-top', backoffRatio: 0.85, note: '基准组重量减 15%，停顿爆发推起', light: false },
-          { id: 'w3d1-sq', name: '比赛低杠 / SSB 深蹲', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 1, pct: 0.85, note: '优先用低杠同轨迹预热周六，每下快起', light: false },
-          { id: 'w3d1-acc', name: '垂直拉 + 轻三头', lift: null, swapKey: 'ACC_PULL', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2 组 @7', note: '辅助减半，绝不力竭', light: true }
+          { id: 'w3d1-sq-top', name: '比赛低杠深蹲（基准单次）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 1, reps: 1, pct: 0.955, rpeTarget: 9, note: '顶组定自测开把；状态极佳封顶 ~265 kg，不强冲力竭', light: false },
+          { id: 'w3d1-sq-back', name: '比赛低杠深蹲（后备组 -15%）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 2, reps: 1, pct: 0.81, backoffOf: 'w3d1-sq-top', backoffRatio: 0.85, note: '基准组减 15%，稳节奏收尾', light: false },
+          { id: 'w3d1-bp', name: '比赛卧推（速度触感）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.70, note: '纯速度维持，不累', light: true },
+          { id: 'w3d1-dl', name: '比赛硬拉（轻技术收尾）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.60, note: '轻技术收尾，不做重髋铰链', light: true }
         ]
       },
       {
-        id: 'w3-thu', date: '01/14（周四）', tag: 'D3 拉主 · 硬拉保速', peak: false,
-        meta: '硬拉从上周波峰回落 75%×1 保爆发去疲劳',
+        id: 'w3-tue', date: '01/12（周二）', tag: 'W3 D2 推主 · 卧推定开把', peak: true,
+        meta: '卧推 1×1@9 + 弹弓 105% 机械超负荷',
         items: [
-          { id: 'w3d2-dl', name: '比赛硬拉（保速单次）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 4, reps: 1, pct: 0.75, note: '干脆离地锁定，释放硬拉神经疲劳', light: false },
-          { id: 'w3d2-bp', name: '比赛卧推', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 1, pct: 0.85, note: '停顿利落，不加组', light: false },
-          { id: 'w3d2-acc', name: '肩部 + 核心（砍屈膝类）', lift: null, swapKey: 'ACC_CORE', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2 组 @6–7', note: '已彻底砍掉屈膝类下肢疲劳', light: true }
+          { id: 'w3d2-bp-top', name: '比赛停顿卧推（基准单次）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.955, rpeTarget: 9, note: '若 155 kg 明显低于 RPE 8.5 可试 157.5–160 kg', light: false },
+          { id: 'w3d2-sling', name: '弹弓卧推（机械超负荷）', lift: 'BP', swapKey: 'BP', tier: '超负荷', sets: 2, reps: 2, pct: 1.00, backoffOf: 'w3d2-bp-top', backoffRatio: 1.05, note: '基准组实际重量 × 105%，神经超负荷募集', light: false },
+          { id: 'w3d2-bp-back', name: '比赛停顿卧推（后备组 -15%）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 2, reps: 1, pct: 0.81, backoffOf: 'w3d2-bp-top', backoffRatio: 0.85, note: '基准组减 15%，停顿爆发推起', light: false },
+          { id: 'w3d2-sq', name: '比赛低杠深蹲（次要）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 1, pct: 0.85, note: '85% 单次保速度与比赛轨迹', light: false },
+          { id: 'w3d2-acc', name: '垂直拉 + 轻三头', lift: null, swapKey: 'ACC_PULL', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2 组 @7', note: '辅助减半，绝不力竭', light: true }
         ]
       },
       {
-        id: 'w3-sat', date: '01/16（周六）', tag: 'D1 蹲主 · 深蹲定开把', peak: true,
-        meta: '全周期最后一次大重量深蹲 · 1×1@9 锁定自测开把',
+        id: 'w3-thu', date: '01/14（周四）', tag: 'W3 D3 拉主 · 硬拉保速', peak: false,
+        meta: '硬拉从波峰回落 75%×1 保爆发速度、排下背疲劳',
         items: [
-          { id: 'w3d3-sq-top', name: '比赛低杠深蹲（基准单次）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 1, reps: 1, pct: 0.955, rpeTarget: 9, note: '顶组定下周开把；状态极佳封顶 ~265 kg，不强冲力竭', light: false },
-          { id: 'w3d3-sq-back', name: '比赛低杠深蹲（后备组 -15%）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 2, reps: 1, pct: 0.81, backoffOf: 'w3d3-sq-top', backoffRatio: 0.85, note: '基准组减 15%，稳节奏收尾', light: false },
-          { id: 'w3d3-bp', name: '比赛卧推（速度触感）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.70, note: '纯速度维持', light: true },
-          { id: 'w3d3-dl', name: '比赛硬拉（轻技术收尾）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.60, note: '轻技术收尾，不做重辅助与髋铰链', light: true }
+          { id: 'w3d3-dl', name: '比赛硬拉（保速单次）', lift: 'DL', swapKey: 'DL', tier: '主项', sets: 4, reps: 1, pct: 0.75, note: '每下干脆离地锁定，释放硬拉神经疲劳', light: false },
+          { id: 'w3d3-bp', name: '比赛停顿卧推', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 1, pct: 0.85, note: '停顿利落，不加组', light: false },
+          { id: 'w3d3-acc', name: '轻肩 + 核心', lift: null, swapKey: 'ACC_CORE', tier: '辅助', sets: 2, reps: 10, pct: 0, fixedDesc: '各 2 组 @6–7', note: '周六起正式进入 Taper，取消所有辅助', light: true }
         ]
       }
     ]
@@ -575,29 +582,39 @@ const PLAN = [
     id: 'Taper',
     label: 'Taper & 01/23自测',
     bannerType: 'success',
-    banner: '赛前减量周（01/19–01/23）：彻底取消全部辅助动作！周二最后点触，周四 35 分钟神经唤醒，周六 01/23 按比赛顺序（深蹲→卧推→硬拉）冲击 1RM。',
+    banner: 'Taper 赛前减量周（01/16–01/23）：彻底取消全部辅助动作！01/16 深蹲开把彩排、01/19 卧推开把彩排、01/21 35 分钟神经唤醒、01/23 按比赛顺序冲击 1RM。',
     days: [
       {
-        id: 'tp-tue', date: '01/19（周二）', tag: 'Taper D1 · 最后点触', peak: false,
-        meta: '无任何辅助 · 卧推 90% 摸一次中等重停顿即收',
+        id: 'tp-sat', date: '01/16（周六）', tag: 'Taper D1 · 深蹲开把彩排', peak: false,
+        meta: '距自测刚好 7 天 · 无任何辅助 · 摸一次 90% 深蹲开把即收',
         items: [
-          { id: 'tpd1-sq', name: '比赛低杠深蹲（激活）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 2, pct: 0.675, note: '65–70% 轻快激活，全程不累', light: true },
-          { id: 'tpd1-bp-top', name: '比赛卧推（单次点触）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.90, note: '最后一次 90% 停顿触感，绝不加重量', light: false },
-          { id: 'tpd1-bp-spd', name: '比赛卧推（速度激活）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 2, reps: 2, pct: 0.675, note: '65–70% 爆发速度', light: true },
-          { id: 'tpd1-dl', name: '比赛硬拉（轻激活）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.625, note: '60–65% 轻快收工', light: true }
+          { id: 'tpd1-sq-top', name: '比赛低杠深蹲（开把彩排）', lift: 'SQ', swapKey: 'SQ', tier: '主项', sets: 1, reps: 1, pct: 0.90, note: '摸一次 1 把开把重量找比赛口令节奏，绝不加重量', light: false },
+          { id: 'tpd1-sq-spd', name: '比赛低杠深蹲（轻激活）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 2, reps: 2, pct: 0.70, note: '70% 轻快激活', light: true },
+          { id: 'tpd1-bp', name: '比赛卧推（速度激活）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 2, pct: 0.70, note: '70% 爆发速度', light: true },
+          { id: 'tpd1-dl', name: '比赛硬拉（轻激活）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.65, note: '65% 轻快收工', light: true }
         ]
       },
       {
-        id: 'tp-thu', date: '01/21（周四）', tag: 'Taper D2 · 神经唤醒', peak: false,
-        meta: '35 分钟内结束 · 严禁追求泵感 · 01/22 晚上高碳水',
+        id: 'tp-tue', date: '01/19（周二）', tag: 'Taper D2 · 卧推开把彩排', peak: false,
+        meta: '无任何辅助 · 卧推 90% 停顿摸一次即收',
         items: [
-          { id: 'tpd2-sq', name: '比赛低杠深蹲（唤醒）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 1, pct: 0.575, note: '55–60% 每下如火箭，留足精力', light: true },
-          { id: 'tpd2-bp', name: '比赛卧推（唤醒）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 1, pct: 0.575, note: '55–60% 比赛口令停顿', light: true },
-          { id: 'tpd2-dl', name: '比赛硬拉（唤醒）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.525, note: '50–55% 轻拉 2 个即停，周五行高碳休整', light: true }
+          { id: 'tpd2-sq', name: '比赛低杠深蹲（激活）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 2, pct: 0.65, note: '65% 轻快不累', light: true },
+          { id: 'tpd2-bp-top', name: '比赛停顿卧推（开把彩排）', lift: 'BP', swapKey: 'BP', tier: '主项', sets: 1, reps: 1, pct: 0.90, note: '按口令停顿摸一次 90%，绝不加重量', light: false },
+          { id: 'tpd2-bp-spd', name: '比赛停顿卧推（速度激活）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 2, reps: 2, pct: 0.70, note: '70% 轻快推起', light: true },
+          { id: 'tpd2-dl', name: '比赛硬拉（轻激活）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.60, note: '60% 轻快收工', light: true }
         ]
       },
       {
-        id: 'tp-sat', date: '01/23（周六）', tag: '1RM 终局自测日', peak: true,
+        id: 'tp-thu', date: '01/21（周四）', tag: 'Taper D3 · 赛前神经唤醒', peak: false,
+        meta: '35 分钟内收工 · 严禁追求泵感 · 01/22 晚上高碳水+早睡',
+        items: [
+          { id: 'tpd3-sq', name: '比赛低杠深蹲（唤醒）', lift: 'SQ', swapKey: 'SQ', tier: '次要', sets: 3, reps: 1, pct: 0.60, note: '60% 每下如火箭，留足精力', light: true },
+          { id: 'tpd3-bp', name: '比赛停顿卧推（唤醒）', lift: 'BP', swapKey: 'BP', tier: '次要', sets: 3, reps: 1, pct: 0.60, note: '60% 比赛口令停顿', light: true },
+          { id: 'tpd3-dl', name: '比赛硬拉（唤醒）', lift: 'DL', swapKey: 'DL', tier: '次要', sets: 2, reps: 1, pct: 0.55, note: '55% 轻拉 2 个即停，周五高碳休整', light: true }
+        ]
+      },
+      {
+        id: 'tp-test', date: '01/23（周六）', tag: '1RM 终局自测日', peak: true,
         meta: '模拟比赛顺序：深蹲 → 卧推 → 硬拉（每项 3 把）',
         items: [
           { id: 'test-sq', name: '比赛低杠深蹲 1RM 自测', lift: 'SQ', swapKey: 'SQ', tier: '自测', sets: 3, reps: 1, pct: 1.00, isTest: true, note: '1把 90%（稳拿）→ 2把 97% → 3把 100–103% 冲 PR', light: false },
@@ -616,16 +633,11 @@ function defaultState() {
   })));
   return {
     planVersion: PLAN_VERSION,
-    activeWeek: 'W2',
-    volWeek: 'W2',
+    activeWeek: 'W1',
+    volWeek: 'W1',
     tm: { SQ: 275, BP: 162.5, DL: 230 },
     swaps: {},
     logs,
-    attempts: {
-      SQ: { a1: null, a2: null, a3: null, best: null },
-      BP: { a1: null, a2: null, a3: null, best: null },
-      DL: { a1: null, a2: null, a3: null, best: null }
-    },
     legacyBackup: null
   };
 }
@@ -642,16 +654,14 @@ function loadState() {
         ...parsed,
         tm: { ...base.tm, ...(parsed.tm || {}) },
         swaps: { ...(parsed.swaps || {}) },
-        logs: { ...base.logs, ...(parsed.logs || {}) },
-        attempts: { ...base.attempts, ...(parsed.attempts || {}) }
+        logs: { ...base.logs, ...(parsed.logs || {}) }
       };
     }
-    // Safe migration from v3/v5 state without erasing old data
     const migrated = { ...base };
     if (parsed.tm) {
       if (parsed.tm.SQ) migrated.tm.SQ = Number(parsed.tm.SQ) || 275;
+      if (parsed.tm.BP) migrated.tm.BP = Number(parsed.tm.BP) || 162.5;
       if (parsed.tm.DL) migrated.tm.DL = Number(parsed.tm.DL) || 230;
-      // Keep bench calibrated at 162.5 on initial v6 migration unless already updated
     }
     migrated.legacyBackup = parsed;
     return migrated;
@@ -694,7 +704,6 @@ function estimateE1RM(weight, reps, rpe) {
   const row = RPE_TABLE[clampedR] || RPE_TABLE[Math.min(10, clampedR)];
   let pct = row && row[clampedP];
   if (!pct) {
-    // fallback linear Epley adjusted by RIR
     const rir = Math.max(0, 10 - clampedP);
     return r25(w * (1 + (r + rir) / 30));
   }
@@ -705,6 +714,7 @@ function badgeClass(tier) {
   if (tier === '主项' || tier === '自测') return 'b-main';
   if (tier === '超负荷') return 'b-over';
   if (tier === '次要') return 'b-sec';
+  if (tier === '恢复') return 'b-green';
   return 'b-acc';
 }
 
@@ -724,7 +734,7 @@ function renderPlan() {
     <button class="pill ${state.activeWeek === w.id ? 'active' : ''}" onclick="selectWeek('${w.id}')">${w.label}</button>
   `).join('');
 
-  const wk = PLAN.find(w => w.id === state.activeWeek) || PLAN[1];
+  const wk = PLAN.find(w => w.id === state.activeWeek) || PLAN[0];
   document.getElementById('weekBanner').innerHTML = `
     <div class="banner ${wk.bannerType === 'warn' ? 'warn' : wk.bannerType === 'success' ? 'success' : ''}">${wk.banner}</div>
   `;
@@ -785,10 +795,10 @@ function renderPlan() {
     }).join('');
 
     return `
-      <div class="day-card ${day.peak ? 'peak-day' : ''}">
+      <div class="day-card ${day.peak ? 'peak-day' : ''} ${day.today ? 'today-day' : ''}">
         <div class="day-header">
           <div>
-            <div class="day-title">${day.date} <span class="badge ${day.peak ? 'b-peak' : 'b-sec'}">${day.tag}</span></div>
+            <div class="day-title">${day.date} <span class="badge ${day.today ? 'b-green' : day.peak ? 'b-peak' : 'b-sec'}">${day.tag}</span></div>
             <div class="day-meta">${day.meta}</div>
           </div>
           <div class="day-progress">${doneCount}/${day.items.length}</div>
@@ -855,9 +865,9 @@ function computeWeekVolume(weekId) {
 }
 
 function renderVolume() {
-  const vWeeks = ['W2', 'W3', 'Taper'];
+  const vWeeks = ['W1', 'W2', 'W3', 'Taper'];
   document.getElementById('volWeekPills').innerHTML = vWeeks.map(w => `
-    <button class="pill ${state.volWeek === w ? 'active' : ''}" onclick="state.volWeek='${w}';saveState();renderVolume();">${w === 'Taper' ? 'Taper 激活周' : w + ' 超负荷周'}</button>
+    <button class="pill ${state.volWeek === w ? 'active' : ''}" onclick="state.volWeek='${w}';saveState();renderVolume();">${w === 'Taper' ? 'Taper 激活' : w + ' 超负荷'}</button>
   `).join('');
 
   const vol = computeWeekVolume(state.volWeek);
@@ -878,31 +888,34 @@ function renderVolume() {
         <div class="bar-track">
           <div class="bar-fill" style="width:${pct}%;background:${color};"></div>
         </div>
-        <div class="vol-sub">实质组：${v.hard} 组 ｜ 已打卡：${v.done}/${v.all} 组 ｜ 计划总次数：${v.reps} 次 ｜ 估算吨位：${Math.round(v.tonnage)} kg</div>
+        <div class="vol-sub">实质组：${v.hard} 组 ｜ 已打卡：${v.done}/${v.all} 组 ｜ 总次数：${v.reps} 次 ｜ 估算吨位：${Math.round(v.tonnage)} kg</div>
       </div>
     `;
   }).join('');
 
+  const w1 = computeWeekVolume('W1');
   const w2 = computeWeekVolume('W2');
   const w3 = computeWeekVolume('W3');
   const tp = computeWeekVolume('Taper');
   document.getElementById('volTableWrap').innerHTML = `
     <table>
       <thead>
-        <tr><th>动作</th><th>MEV–MRV</th><th>W2 (全/实)</th><th>W3 (全/实)</th><th>Taper</th></tr>
+        <tr><th>动作</th><th>红线</th><th>W1</th><th>W2</th><th>W3</th><th>Taper</th></tr>
       </thead>
       <tbody>
         ${['SQ','BP','DL'].map(k => `
           <tr>
             <td><b>${MEV_MRV[k].name}</b></td>
             <td>${MEV_MRV[k].mev}–${MEV_MRV[k].mrv}</td>
-            <td style="color:var(--green);font-weight:700;">${w2[k].all} / ${w2[k].hard}</td>
-            <td style="color:var(--green);font-weight:700;">${w3[k].all} / ${w3[k].hard}</td>
-            <td>${tp[k].all} 轻激活</td>
+            <td style="color:var(--green);font-weight:700;">${w1[k].all}/${w1[k].hard}</td>
+            <td style="color:var(--green);font-weight:700;">${w2[k].all}/${w2[k].hard}</td>
+            <td style="color:var(--green);font-weight:700;">${w3[k].all}/${w3[k].hard}</td>
+            <td>${tp[k].all}轻</td>
           </tr>
         `).join('')}
       </tbody>
     </table>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;">格式：全口径组数 / 实质组数（不含 60–70% 轻技术速度组）</div>
   `;
 }
 
@@ -968,7 +981,6 @@ function applyCalcToTM() {
   showToast(`${MEV_MRV[lift].name} 基准已同步为 ${window._lastCalcE1RM} kg`);
 }
 
-// Swap Modal
 let _swapItemId = null;
 function openSwap(itemId, swapKey, curName) {
   _swapItemId = itemId;
@@ -995,7 +1007,6 @@ function applyCustomSwap() {
   if (v) chooseSwap(v);
 }
 
-// Timer
 let _timerSec = 0, _timerHandle = null;
 function renderTimer() {
   const m = String(Math.floor(_timerSec / 60)).padStart(2, '0');
@@ -1024,7 +1035,6 @@ function stopTimer() {
   renderTimer();
 }
 
-// Backup JSON
 function exportJSON() {
   const txt = JSON.stringify(state, null, 2);
   const box = document.getElementById('jsonBox');
@@ -1041,7 +1051,7 @@ function downloadJSON() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `powerlifting-v6-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `powerlifting-v7-backup-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast('已触发备份文件下载');
@@ -1067,14 +1077,14 @@ function importJSON() {
     showToast('JSON 格式有误，请检查后重试');
   }
 }
-function resetV6Plan() {
-  if (!confirm('确认重置当前 v6 打卡记录？（1RM 基准会保留）')) return;
+function resetV7Plan() {
+  if (!confirm('确认重置当前 v7 打卡记录？（1RM 基准会保留）')) return;
   const keepTM = { ...state.tm };
   state = defaultState();
   state.tm = keepTM;
   saveState();
   renderAll();
-  showToast('已重置 v6 课表打卡');
+  showToast('已重置 v7 课表打卡');
 }
 
 async function forceRefreshSW() {
@@ -1110,7 +1120,6 @@ function renderAll() {
   render1RMTab();
 }
 
-// Register SW
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

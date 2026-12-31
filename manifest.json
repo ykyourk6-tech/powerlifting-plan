@@ -1,7 +1,7 @@
 {
-  "name": "力量举冲刺期训练日志 v6",
-  "short_name": "PL冲刺v6",
-  "description": "3练冲刺期 MEV-MRV 校准版（01/23 1RM 自测）离线 PWA",
+  "name": "力量举冲刺期训练日志 v7",
+  "short_name": "PL冲刺v7",
+  "description": "MEV-MRV 校准版（12/31 推拉合并 · 01/23 1RM 自测）离线 PWA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
