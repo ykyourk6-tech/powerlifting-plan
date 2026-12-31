@@ -1,7 +1,7 @@
 {
-  "name": "力量举冲刺期训练日志 v8",
-  "short_name": "PL冲刺v8",
-  "description": "经典全息玻璃态主题 + V4 逐组打卡自动计时 · MEV-MRV 校准版（12/31 推拉合并 · 01/23 自测）",
+  "name": "力量举周期备赛日志 v9",
+  "short_name": "PL备赛v9",
+  "description": "完整回归 v4/v5 五大页签 + 按周选天(DAY1-DAY4) + 逐组打卡自动计时 + MEV-MRV 校准版",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
